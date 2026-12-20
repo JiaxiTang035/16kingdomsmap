@@ -24,17 +24,18 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 #map{position:relative;z-index:3;display:block;width:100%;height:100%;will-change:transform}
 #fx{position:absolute;inset:0;z-index:4;pointer-events:none;width:100%;height:100%}
 #map path{vector-effect:non-scaling-stroke}
-.cell{fill-opacity:.6;stroke-width:.6;stroke-opacity:.5;transition:fill .8s ease,stroke .8s ease,fill-opacity .4s}
+#cells{opacity:.6}
+.cell{fill-opacity:1;stroke-width:.8;stroke-opacity:1;stroke-linejoin:round;transition:fill .8s ease,stroke .8s ease,fill-opacity .4s,stroke-opacity .4s}
 .cell.none{fill:transparent;stroke:none}
 .coast{fill:none;stroke:rgba(236,230,218,.2);stroke-width:1;vector-effect:non-scaling-stroke}
 #base path{vector-effect:non-scaling-stroke}
 .riv{fill:none;stroke:rgba(150,178,190,.45);stroke-width:1;stroke-linecap:round}
 .pb{fill:none;stroke:rgba(236,230,218,.85);stroke-width:1.1;stroke-linejoin:round}
 .zb{fill:none;stroke:rgba(236,230,218,.35);stroke-width:.7;stroke-dasharray:3 4}
-.jb{fill:none;stroke:rgba(236,230,218,.22);stroke-width:.5;stroke-dasharray:1 3}
+.jb{fill:none;stroke:rgba(236,230,218,.2);stroke-width:.6}
 .grat{fill:none;stroke:rgba(236,230,218,.05)}
 .hit{fill:transparent}
-.dim .cell:not(.on):not(.none){fill-opacity:.08;stroke-opacity:.1}
+.dim .cell:not(.on):not(.none){fill-opacity:.13;stroke-opacity:.13}
 #ov text{pointer-events:none}
 .pl-lbl{font-family:var(--serif);font-weight:500;fill:var(--ink);text-anchor:middle;letter-spacing:.35em;paint-order:stroke;stroke:rgba(15,19,18,.55);stroke-width:3px}
 .zh-lbl{font-family:var(--serif);font-weight:300;font-size:11px;fill:rgba(236,230,218,.55);text-anchor:middle;letter-spacing:.6em}
@@ -262,7 +263,7 @@ function layout(){
   const mg=svg.append('g').attr('id','mg');
   const cg=mg.append('g').attr('clip-path','url(#lc)');
   cellN=cg.append('g').attr('id','cells').selectAll('path').data(cellD).join('path').attr('d',d=>d).attr('class','cell none').nodes();prevOwn=[];
-  cg.append('g').attr('id','jb').style('display','none').selectAll('path').data(jedges.filter(e=>!e.z)).join('path').attr('class','jb').attr('d',e=>e.d);
+  cg.append('g').attr('id','jb').style('display','none').selectAll('path').data(jedges).join('path').attr('class','jb').attr('d',e=>e.d);
   cg.append('g').attr('id','zb').selectAll('path').data(jedges.filter(e=>e.z)).join('path').attr('class','zb').attr('d',e=>e.d);
   cg.append('g').selectAll('path').data(RIVERS).join('path').attr('class','riv').attr('d',c=>gp({type:'LineString',coordinates:c}));
   cg.append('g').attr('id','pb');
