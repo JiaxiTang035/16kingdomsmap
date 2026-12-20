@@ -1,0 +1,11 @@
+{
+  "_note": "州名表。州界以西晋末（太康十九州，加元康江州、永嘉湘州）为基准，由 regions.json 里每个代表点的 zhou 字段拼出，属示意。十六国各政权另有自设州与侨州，未逐一绘出。",
+  "zhou": [
+    {"id":"si","name":"司州"},{"id":"yan","name":"兖州"},{"id":"yu","name":"豫州"},{"id":"ji","name":"冀州"},
+    {"id":"bing","name":"并州"},{"id":"qing","name":"青州"},{"id":"xu","name":"徐州"},{"id":"jing","name":"荆州"},
+    {"id":"yang","name":"扬州"},{"id":"liang","name":"凉州"},{"id":"yong","name":"雍州"},{"id":"qin","name":"秦州"},
+    {"id":"liangz","name":"梁州"},{"id":"yi","name":"益州"},{"id":"ning","name":"宁州"},{"id":"you","name":"幽州"},
+    {"id":"ping","name":"平州"},{"id":"jiao","name":"交州"},{"id":"guang","name":"广州"},{"id":"jiang","name":"江州"},
+    {"id":"xiang","name":"湘州"}
+  ]
+}

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>十六国逐年地图</title>
+<meta name="claude:search" content="五胡十六国时期（304–439）逐年交互历史地图，深黛色底、低饱和矿物色疆域、细线边界与朱砂点缀的博物馆式界面。拖动年表或播放，查看各政权疆域、国号、都城、西晋州郡界与古今地名，可缩放。疆域为示意，数据为开放 JSON。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;500;700&family=Noto+Sans+SC:wght@300;400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0b0a;--sea:#070807;--paper:#141715;--gold:#c9a35c;--zhu:#c4492d;--gold2:#e9d5a6;--ink:#ece6da;--mute:#9a978e;--faint:rgba(236,230,218,.14);--serif:"Noto Serif SC","Songti SC",serif;--sans:"Noto Sans SC",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 15px/1.65 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:1px solid var(--zhu);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{position:relative;height:100svh;min-height:680px;background:var(--sea);overflow:hidden}
+#box{position:absolute;inset:0;z-index:0;isolation:isolate;touch-action:none;background:var(--sea)}
+#base{position:absolute;inset:0;width:100%;height:100%;z-index:1;will-change:transform}
+#map{position:relative;z-index:3;display:block;width:100%;height:100%;will-change:transform}
+#fx{position:absolute;inset:0;z-index:4;pointer-events:none;width:100%;height:100%}
+#map path{vector-effect:non-scaling-stroke}
+.cell{fill-opacity:.6;stroke-width:.6;stroke-opacity:.5;transition:fill .8s ease,stroke .8s ease,fill-opacity .4s}
+.cell.none{fill:transparent;stroke:none}
+.coast{fill:none;stroke:rgba(236,230,218,.2);stroke-width:1;vector-effect:non-scaling-stroke}
+#base path{vector-effect:non-scaling-stroke}
+.riv{fill:none;stroke:rgba(150,178,190,.45);stroke-width:1;stroke-linecap:round}
+.pb{fill:none;stroke:rgba(236,230,218,.85);stroke-width:1.1;stroke-linejoin:round}
+.zb{fill:none;stroke:rgba(236,230,218,.35);stroke-width:.7;stroke-dasharray:3 4}
+.jb{fill:none;stroke:rgba(236,230,218,.22);stroke-width:.5;stroke-dasharray:1 3}
+.grat{fill:none;stroke:rgba(236,230,218,.05)}
+.hit{fill:transparent}
+.dim .cell:not(.on):not(.none){fill-opacity:.08;stroke-opacity:.1}
+#ov text{pointer-events:none}
+.pl-lbl{font-family:var(--serif);font-weight:500;fill:var(--ink);text-anchor:middle;letter-spacing:.35em;paint-order:stroke;stroke:rgba(15,19,18,.55);stroke-width:3px}
+.zh-lbl{font-family:var(--serif);font-weight:300;font-size:11px;fill:rgba(236,230,218,.55);text-anchor:middle;letter-spacing:.6em}
+.mt-lbl{font-family:var(--serif);font-size:11px;fill:rgba(236,230,218,.35);text-anchor:middle;letter-spacing:.5em}
+.pe-lbl{font-family:var(--serif);font-size:11px;fill:rgba(236,230,218,.4);text-anchor:middle;letter-spacing:.4em}
+.ct text{font-family:var(--serif);font-size:12px;fill:rgba(236,230,218,.78);paint-order:stroke;stroke:rgba(15,19,18,.7);stroke-width:3px}
+.ct circle{fill:var(--bg);stroke:rgba(236,230,218,.8);stroke-width:1;cursor:pointer}
+.ct.cap circle{fill:var(--zhu);stroke:var(--ink);stroke-width:1.2}
+.ct.cap text{fill:var(--ink);font-weight:500}
+.jp rect{fill:var(--bg);stroke:rgba(236,230,218,.6);stroke-width:1;cursor:pointer}.jp.weak rect{stroke-dasharray:2 1.5}
+.jp text{font-family:var(--serif);font-size:11px;fill:rgba(236,230,218,.6);text-anchor:middle;letter-spacing:.15em}
+#tip{position:absolute;pointer-events:none;background:rgba(10,13,12,.94);border:1px solid var(--faint);padding:10px 14px;font-size:13px;line-height:1.55;display:none;max-width:260px}
+#tip b{font:500 15px var(--serif);display:block;letter-spacing:.1em;margin-bottom:2px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font:300 14px var(--serif);letter-spacing:.4em}
+.brand{position:absolute;top:26px;left:32px;pointer-events:none}
+.brand h1{margin:0;font:300 24px/1 var(--serif);letter-spacing:.5em}
+.brand p{margin:10px 0 0;font-size:11px;letter-spacing:.42em;color:var(--mute)}
+.layers{position:absolute;top:24px;right:24px;display:flex;gap:4px;align-items:center}
+.layers button,.zoom button{min-height:44px;padding:0 12px;font-size:13px;letter-spacing:.3em;color:var(--mute);border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+.layers button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.layers button:hover,.zoom button:hover{color:var(--ink)}
+.layers .sep{width:1px;height:14px;background:var(--faint);margin:0 6px}
+.zoom{position:absolute;left:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column}
+.zoom button{min-width:44px;font-size:20px;letter-spacing:0;font-weight:200}
+.panel{position:absolute;top:84px;right:24px;bottom:calc(var(--dockh,240px) + 16px);transition:bottom .45s ease;width:330px;overflow:auto;background:rgba(13,17,16,.9);border:1px solid var(--faint);padding:22px 24px;scrollbar-width:thin}
+.panel h2{margin:0 0 14px;font:300 11px var(--sans);letter-spacing:.5em;color:var(--mute)}
+.plist{list-style:none;margin:0 0 26px;padding:0}
+.plist button{width:100%;display:grid;grid-template-columns:14px minmax(0,1fr);gap:14px;align-items:center;text-align:start;padding:12px 0;border-top:1px solid var(--faint);min-height:56px;animation:rise .6s ease both}
+.plist li:nth-child(2) button{animation-delay:.05s}.plist li:nth-child(3) button{animation-delay:.1s}.plist li:nth-child(4) button{animation-delay:.15s}.plist li:nth-child(5) button{animation-delay:.2s}.plist li:nth-child(n+6) button{animation-delay:.25s}
+.plist button[aria-pressed=true] .nm{color:var(--zhu)}
+.dia{width:9px;height:9px;transform:rotate(45deg);border:1px solid;margin-left:2px}
+.nm{display:block;font:500 15px/1.35 var(--serif);letter-spacing:.18em;transition:color .3s}
+.meta{display:block;font-size:12px;color:var(--mute);letter-spacing:.02em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-block;vertical-align:2px;margin-left:10px;font-family:var(--sans);font-weight:400;font-size:11px;line-height:1.4;letter-spacing:.2em;color:var(--zhu);border:1px solid rgba(196,73,45,.6);padding:1px 6px}
+.ev{list-style:none;margin:0;padding:0}
+.ev li{padding:9px 0;border-top:1px solid var(--faint);font-size:13px;color:#cfc9bd;animation:rise .6s ease both}
+.ev li b{font:500 13px var(--serif);color:var(--ink);letter-spacing:.08em}
+.ev .q{color:var(--mute)}
+.note{margin-top:26px;border-top:1px solid var(--faint);padding-top:12px;font-size:11px;color:var(--mute);letter-spacing:.08em}
+.note summary{cursor:pointer;list-style:none;min-height:24px}.note summary::-webkit-details-marker{display:none}
+.note summary::before{content:'＋ ';}.note[open] summary::before{content:'－ ';}
+.note p{margin:8px 0 0;line-height:1.8}
+.mist{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.mist i{position:absolute;top:0;left:0;height:100%;width:calc(100% + 1600px);background-repeat:repeat-x;background-size:1600px 100%;will-change:transform}
+.mist .m1{background-image:url(data/mist1.webp);opacity:.8;animation:mist 85s linear infinite}
+.mist .m2{background-image:url(data/mist2.webp);opacity:.6;animation:mist2 140s linear infinite}
+.waves{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.waves i{position:absolute;top:0;left:0;height:100%;width:calc(100% + 1600px);background:url(data/goldwave.webp) repeat-x;background-size:1600px 100%;opacity:.6;will-change:transform;animation:mist2 220s linear infinite}
+.mist .m3{width:100%;animation:breathe 26s ease-in-out infinite alternate;background:radial-gradient(60% 40% at 50% 60%,rgba(220,226,222,.06),transparent 70%)}
+@keyframes mist{from{transform:translateX(0)}to{transform:translateX(-1600px)}}
+@keyframes mist2{from{transform:translateX(-1600px)}to{transform:translateX(0)}}
+@keyframes breathe{from{opacity:.4}to{opacity:1}}
+.brand,.layers,.zoom,.panel,.dock,#tip{z-index:2}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dock{position:absolute;left:0;right:0;bottom:0;overflow:hidden;padding:14px 32px 12px;border-top:1px solid var(--faint);background:rgba(10,12,11,.96)}
+.yrow{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-bottom:20px;margin-bottom:18px;border-bottom:1px solid var(--faint)}
+#yr{font:200 72px/.9 var(--serif);letter-spacing:-.01em;font-variant-numeric:tabular-nums;animation:fadeyr .7s ease}
+#yr small{font-size:13px;font-weight:300;letter-spacing:.4em;color:var(--mute);margin-left:10px}
+@keyframes fadeyr{from{opacity:.25;filter:blur(3px)}to{opacity:1;filter:none}}
+#era{font:300 13px var(--sans);letter-spacing:.3em;color:var(--mute)}
+.btns{margin-left:-12px;display:flex;gap:2px;padding-bottom:4px}
+.btns button{min-width:44px;height:44px;color:var(--mute);font-size:13px;letter-spacing:.3em;transition:color .3s}
+.btns button:hover{color:var(--ink)}
+.btns .go{color:var(--ink);border:1px solid rgba(236,230,218,.35);padding:0 20px;margin:0 6px}
+.btns .go:hover{border-color:var(--ink)}
+.tl{position:relative;margin-top:8px;user-select:none}
+.tl:focus-within{outline:1px solid rgba(196,73,45,.7);outline-offset:8px}
+.gantt{position:relative;height:90px}
+.lanes{position:relative;margin-top:6px;max-height:0;overflow:hidden;transition:max-height .45s ease,margin .45s ease}
+.lanes.open{max-height:calc(var(--lh,12px) * 24)}
+.grip{position:absolute;top:0;left:50%;width:120px;height:14px;margin-left:-60px;cursor:ns-resize;touch-action:none;z-index:2}
+.grip::after{content:'';position:absolute;left:42px;right:42px;top:5px;height:3px;border-radius:2px;background:rgba(236,230,218,.22);transition:background .2s}
+.grip:hover::after,.grip:focus-visible::after,.grip.on::after{background:rgba(236,230,218,.6)}
+.lrow{display:flex;justify-content:flex-end;margin-top:2px}
+.ltog{min-height:32px;padding:0 2px;font-size:12px;letter-spacing:.3em;color:var(--mute);transition:color .3s}.ltog:hover{color:var(--ink)}
+.ltog span{display:inline-block;margin-left:8px;letter-spacing:0;transition:transform .3s}.ltog[aria-expanded=true] span{transform:rotate(45deg)}
+.lane{position:relative;height:var(--lh,12px)}
+.bar{position:absolute;top:1px;height:calc(var(--lh,12px) - 1px);border-radius:2px;padding:0 4px;font:400 11px/calc(var(--lh,12px) - 1px) var(--sans);letter-spacing:.05em;color:rgba(236,230,218,.45);background:color-mix(in srgb,var(--c) 22%,transparent);white-space:nowrap;overflow:hidden;transition:background .5s,color .5s}
+.bar.on{background:color-mix(in srgb,var(--c) 85%,transparent);color:#101413}
+.bar.f{box-shadow:0 0 0 1px var(--ink)}
+.axis{position:absolute;left:0;right:0;bottom:22px;height:1px;background:rgba(236,230,218,.22)}
+.tk{position:absolute;bottom:22px;width:1px;height:6px;background:rgba(236,230,218,.22)}
+.ept{position:absolute;top:0;bottom:0;width:0}
+.ept .dot{position:absolute;bottom:18px;left:-4px;width:9px;height:9px;border-radius:50%;border:1px solid rgba(236,230,218,.55);background:var(--bg);transition:background .5s,transform .5s,box-shadow .5s}
+.ept.maj .dot{border-color:var(--zhu)}
+.ept.past .dot{background:rgba(236,230,218,.55)}.ept.maj.past .dot{background:var(--zhu)}
+.ept.on .dot{transform:scale(1.45);box-shadow:0 0 0 5px rgba(196,73,45,.16)}
+.ept .stem{position:absolute;left:0;width:1px;bottom:27px;background:rgba(236,230,218,.13)}
+.ept .lab{position:absolute;left:-7px;white-space:nowrap;font-size:12px;letter-spacing:.06em;color:var(--mute);padding:2px 7px;min-height:24px;transition:color .4s}
+.ept .lab i{font-style:normal;font-size:11px;color:rgba(236,230,218,.4);margin-right:6px;font-variant-numeric:tabular-nums}
+.ept.maj .lab{color:#cfc9bd}.ept.on .lab{color:var(--ink)}.ept .lab:hover{color:var(--ink)}
+#hev{font:300 15px/1.5 var(--serif);letter-spacing:.2em;color:var(--ink);min-height:22px;animation:fadeyr .7s ease}
+#hev.past{color:var(--mute)}
+#cur{position:absolute;top:0;bottom:0;z-index:1;width:1px;background:var(--zhu);pointer-events:none;transition:left .45s cubic-bezier(.2,.7,.2,1)}
+#cur::after{content:"";position:absolute;top:-3px;left:-3px;width:7px;height:7px;border-radius:50%;background:var(--zhu)}
+#sl{position:absolute;left:0;top:64px;bottom:0;width:100%;height:auto;margin:0;opacity:0;cursor:ew-resize}
+.ticks{margin-top:12px}
+.ticks{position:relative;height:16px;font-size:11px;letter-spacing:.15em;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+@media(max-width:900px){
+ .app{height:auto;min-height:0;overflow:visible;display:flex;flex-direction:column}
+ #box{order:0}.dock{order:1;border-top:0}.panel{order:2}
+ #box{position:relative;height:62svh;min-height:440px}
+ .panel{position:static;width:auto;background:none;border:0;border-top:1px solid var(--faint);padding:22px 20px}
+ .dock{position:static;background:var(--bg);padding:0 20px 18px;display:block}
+ .yrow{flex-direction:column;align-items:flex-start;gap:6px}.btns{margin-left:-12px}
+ .gantt{height:84px}
+ .brand{left:20px;top:20px}.brand h1{letter-spacing:.35em}
+ .layers{top:76px;left:12px;right:auto}
+ .layers button{padding:0 8px;letter-spacing:.15em}.zoom{left:auto;right:6px;top:31svh}
+}
+</style>
+<div class="app">
+  <div id="box">
+    <div class="waves" aria-hidden="true"><i class="m4"></i></div>
+    <svg id="base" aria-hidden="true"></svg>
+    <div class="mist" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i></div>
+    <svg id="map" role="img" aria-label="十六国疆域地图"></svg>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div id="tip"></div>
+    <div id="load">展 开 地 图</div>
+  </div>
+  <div class="brand"><h1>十六国</h1><p>公元三〇四 — 四三九年</p></div>
+  <nav class="layers" id="layers" aria-label="图层">
+    <button id="reset" data-x="1">全览</button><span class="sep"></span>
+    <button data-k="terr" aria-pressed="true">疆域</button>
+    <button data-k="zhou" aria-pressed="true">州界</button>
+    <button data-k="city" aria-pressed="true">城市</button>
+    <button data-k="jun" aria-pressed="false">郡</button><span class="sep"></span>
+    <button data-k="mist" aria-pressed="true">云雾</button>
+    <button data-k="gold" aria-pressed="true">金箔</button>
+  </nav>
+  <div class="zoom"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="缩小">−</button></div>
+  <aside class="panel">
+    <div class="yrow">
+      <div id="yr">383<small>年</small></div>
+      <div id="era"></div>
+      <div id="hev"></div>
+      <div class="btns">
+        <button id="prev" aria-label="上一年">←</button>
+        <button id="play" class="go">播放</button>
+        <button id="next" aria-label="下一年">→</button>
+      </div>
+    </div>
+    <h2>本年政权</h2>
+    <p id="psub" hidden></p>
+    <ul class="plist" id="pl"></ul>
+    <h2>本年变化</h2>
+    <ul class="ev" id="ev"></ul>
+    <details class="note"><summary>疆域为示意 · 关于数据</summary>
+      <p>疆域按约 50 个地理区块、依史载易手年份标出，边界为示意。州郡界由西晋太康前后 172 个郡国的郡治生成，158 个有出处（维基百科），13 个待考未上图。政权、国号、都城依公开资料；陆地轮廓来自 Natural Earth；黄河取东汉以后故道。数据文件见 data/ 目录。</p>
+    </details>
+  </aside>
+  <section class="dock" id="dock" aria-label="年表">
+    <div class="grip" id="grip" role="separator" aria-orientation="horizontal" aria-label="拖动调整年表高度，双击恢复" tabindex="0"></div>
+    <div class="tlcol">
+    <div class="tl"><div id="cur"></div><div class="gantt" id="gantt"></div><div class="lanes" id="lanes" aria-label="政权年表"></div><input id="sl" type="range" min="304" max="439" step="1" value="383" aria-label="年份，可拖动年表"></div>
+    <div class="ticks" id="ticks"></div>
+    <div class="lrow"><button id="ltog" class="ltog" aria-expanded="false" aria-controls="lanes">政权年表<span>＋</span></button></div>
+    </div>
+  </section>
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const Y0=304,Y1=439;
+const RIVERS=[
+ [[95.9,35.0],[98.2,34.9],[100.5,34.4],[101.6,34.9],[102.5,35.9],[103.4,36.1],[103.8,36.1],[104.6,36.6],[105.2,37.5],[105.9,37.5],[106.3,38.3],[106.8,39.3],[107.2,40.3],[108.5,40.8],[109.8,40.6],[111.1,40.3],[111.4,39.5],[110.7,38.4],[110.5,37.2],[110.4,36.0],[110.3,34.6],[111.0,34.8],[112.4,34.9],[113.6,34.9],[114.6,35.1],[115.0,35.7],[115.7,36.2],[116.5,36.9],[117.5,37.3],[118.3,37.6]],
+ [[97.0,33.0],[99.0,31.0],[99.5,28.5],[100.2,26.8],[101.5,26.5],[102.8,26.4],[104.4,28.8],[105.4,28.9],[106.5,29.6],[108.4,30.8],[110.0,31.0],[111.3,30.7],[112.2,30.3],[113.0,29.4],[114.3,30.6],[115.9,29.8],[117.0,30.5],[118.4,31.4],[118.8,32.1],[119.9,32.2],[121.0,31.8],[121.8,31.4]],
+ [[113.3,32.4],[114.7,32.4],[116.0,32.5],[117.4,32.9],[118.5,33.2],[119.2,33.6],[120.0,34.0]],
+ [[104.2,35.0],[105.7,34.6],[107.1,34.4],[108.9,34.4],[110.2,34.6]],
+ [[106.8,33.1],[107.0,33.07],[108.9,32.7],[110.8,32.6],[111.8,32.3],[112.1,32.0],[112.6,31.2],[113.2,30.6],[114.3,30.6]],
+ [[103.6,31.0],[103.9,30.4],[104.3,29.5],[104.6,28.8]],
+ [[111.9,25.6],[112.6,26.9],[112.9,28.2],[112.9,29.0]],
+ [[114.6,25.6],[115.0,27.0],[115.8,28.7],[116.1,29.2]]
+];
+const MOUNT=[["秦　岭",107.8,33.75],["太行山",113.6,37.0],["祁连山",99.2,38.4],["阴　山",110.0,41.4],["燕　山",117.8,40.7],["大别山",115.6,31.3],["南　岭",112.8,25.0]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let P,PER,R,Z,C,LAND,PM,ZM,J=[],jpts=[],jedges=[],jLab=[];
+let W,H,pts=[],ptReg=[],ptZ=[],vor,edges=[],cellD=[],zhLab=[];
+const anchors=new Map();
+let year=383,show={terr:true,zhou:true,city:true,jun:false,mist:true,gold:true},focus=null,T=d3.zoomIdentity,timer=null;
+const svg=d3.select('#map');
+const proj=d3.geoConicConformal().parallels([25,45]).rotate([-107,0]);
+const gp=d3.geoPath(proj);
+let ovq=0;const zoom=d3.zoom().scaleExtent([1,9]).on('zoom',e=>{T=e.transform;d3.select('#mg').attr('transform',T);d3.select('#bgg').attr('transform',T);if(!ovq)ovq=requestAnimationFrame(()=>{ovq=0;overlay()})});
+
+const ownerAt=(r,y)=>{let o=null;for(const [yy,p] of r.tl){if(yy<=y)o=p;else break}return o};
+const alive=(p,y)=>y>=p.start&&y<=p.end&&!(p.gaps||[]).some(([a,b])=>y>=a&&y<=b);
+const capAt=(p,y)=>{let c=null;for(const k of p.capitals)if(k[0]<=y)c=k;return c};
+const ghAt=(p,y)=>{let g=null;for(const k of p.guohao||[])if(k[0]<=y)g=k;return g};
+const short=n=>n.replace(/（.*/,'');
+
+function layout(){
+  const b=$('box').getBoundingClientRect();W=b.width;H=b.height;
+  svg.attr('viewBox',`0 0 ${W} ${H}`);
+  const wide=W>900,pad=W<600?8:30;
+  const dockBase=$('dock').offsetHeight-$('lanes').offsetHeight;
+  proj.fitExtent(wide?[[90,80],[W-390,H-dockBase-16]]:[[pad,pad+40],[W-pad,H-pad]],{type:'MultiPoint',coordinates:(([x0,y0,x1,y1])=>{const c=[];for(let i=0;i<=10;i++){const x=x0+(x1-x0)*i/10;c.push([x,y0],[x,y1])}return c})(W<600?[96,21,123,43]:[92,20,125,45])});
+  pts=[];ptReg=[];ptZ=[];
+  R.forEach((r,ri)=>r.seeds.forEach((s,k)=>{pts.push(proj(s));ptReg.push(ri);ptZ.push(r.zhou[k])}));
+  vor=d3.Delaunay.from(pts).voronoi([-W,-H,2*W,2*H]);
+  const polys=pts.map((_,i)=>vor.cellPolygon(i));const key=p=>p[0].toFixed(2)+','+p[1].toFixed(2);
+  edges=[];
+  for(let i=0;i<pts.length;i++)for(const j of vor.neighbors(i)){if(j<=i)continue;const s=new Set(polys[j].map(key));const sh=polys[i].filter(p=>s.has(key(p)));if(sh.length>=2)edges.push({i,j,d:`M${sh[0]}L${sh[1]}`})}
+  cellD=pts.map((_,i)=>vor.renderCell(i));
+  const outer=R.filter(r=>r.id.startsWith('x_')).flatMap(r=>r.seeds);
+  jpts=J.map(j=>proj([j.lon,j.lat])).concat(outer.map(s=>proj(s)));
+  const jv=d3.Delaunay.from(jpts).voronoi([-W,-H,2*W,2*H]);const jpol=jpts.map((_,i)=>jv.cellPolygon(i));jedges=[];
+  for(let i=0;i<J.length;i++)for(const k of jv.neighbors(i)){if(k<=i||k>=J.length)continue;const st=new Set(jpol[k].map(key));const sh=jpol[i].filter(q=>st.has(key(q)));if(sh.length>=2)jedges.push({i,j:k,d:`M${sh[0]}L${sh[1]}`,z:J[i].zhou!==J[k].zhou})}
+  const zs=new Map();J.forEach((j,i)=>{const o=zs.get(j.zhou)||{x:0,y:0,n:0};o.x+=jpts[i][0];o.y+=jpts[i][1];o.n++;zs.set(j.zhou,o)});
+  zhLab=[...zs].map(([z,o])=>({t:ZM.get(z).replace('州',' 州'),xy:proj.invert([o.x/o.n,o.y/o.n])}));
+  anchors.clear();
+  svg.selectAll('*').remove();
+  
+  const defs=svg.append('defs');defs.append('clipPath').attr('id','lc').append('path').attr('d',gp(LAND));
+  const bs=d3.select('#base').attr('viewBox',`0 0 ${W} ${H}`);bs.selectAll('*').remove();
+  const bg=bs.append('g').attr('id','bgg');
+  bg.append('path').attr('class','grat').attr('d',gp(d3.geoGraticule().step([5,5])()));
+  bg.append('path').attr('d',gp(LAND)).attr('fill','var(--paper)');
+  bg.append('path').attr('class','coast').attr('d',gp(LAND));
+  const mg=svg.append('g').attr('id','mg');
+  const cg=mg.append('g').attr('clip-path','url(#lc)');
+  cellN=cg.append('g').attr('id','cells').selectAll('path').data(cellD).join('path').attr('d',d=>d).attr('class','cell none').nodes();prevOwn=[];
+  cg.append('g').attr('id','jb').style('display','none').selectAll('path').data(jedges.filter(e=>!e.z)).join('path').attr('class','jb').attr('d',e=>e.d);
+  cg.append('g').attr('id','zb').selectAll('path').data(jedges.filter(e=>e.z)).join('path').attr('class','zb').attr('d',e=>e.d);
+  cg.append('g').selectAll('path').data(RIVERS).join('path').attr('class','riv').attr('d',c=>gp({type:'LineString',coordinates:c}));
+  cg.append('g').attr('id','pb');
+  cg.append('g').selectAll('path').data(cellD).join('path').attr('class','hit').attr('d',d=>d)
+    .on('pointermove',(e,d)=>{const i=cellD.indexOf(d),r=R[ptReg[i]],o=ownerAt(r,year),p=PM.get(o),z=ptZ[i];
+      tip(e,`<b>${esc(r.name)}</b>${esc(p?p.name:'不属所列政权')}${z?'　·　'+esc(ZM.get(z)):''}`)})
+    .on('pointerleave',hide);
+  svg.append('g').attr('id','ov');
+  fxInit();applyFx();
+  svg.call(zoom).on('dblclick.zoom',null);
+  svg.call(zoom.transform,T);
+  draw();
+}
+const FX={ps:[],amb:[],raf:0,ctx:null,sprite:null,dpr:1};
+const reduceMQ=matchMedia('(prefers-reduced-motion: reduce)');
+function fxInit(){const c=$('fx');FX.dpr=Math.min(2,devicePixelRatio||1);c.width=W*FX.dpr;c.height=H*FX.dpr;FX.ctx=c.getContext('2d');
+  if(!FX.sprite){const mk=(sz,f)=>{const cv=document.createElement('canvas');cv.width=cv.height=sz;f(cv.getContext('2d'),sz);return cv};
+    FX.sprite=mk(32,(g,z)=>{const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,248,226,1)');gr.addColorStop(.3,'rgba(236,212,160,.7)');gr.addColorStop(1,'rgba(200,160,90,0)');g.fillStyle=gr;g.fillRect(0,0,z,z)});
+    FX.flakes=[];for(let k=0;k<7;k++)FX.flakes.push(mk(40,(g,z)=>{const n=5+Math.floor(Math.random()*3),pts=[];for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.5,r=9+Math.random()*9;pts.push([20+Math.cos(a)*r,20+Math.sin(a)*r*(.55+Math.random()*.5)])}
+      const gr=g.createLinearGradient(4,4,36,36);gr.addColorStop(0,'#8a6430');gr.addColorStop(.35,'#d7b46e');gr.addColorStop(.5,'#fbefcf');gr.addColorStop(.65,'#c99d52');gr.addColorStop(1,'#7a5626');
+      g.fillStyle=gr;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
+      g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,250,235,.35)';g.fillRect(0,17+Math.random()*4,z,2)}))}
+  const area=W*H,nf=Math.round(Math.min(40,Math.max(16,area/32000))),ns=Math.round(Math.min(90,Math.max(30,area/16000)));FX.amb=[];
+  for(let i=0;i<nf;i++)FX.amb.push({k:'f',img:FX.flakes[i%7],x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.1,vy:-(.03+Math.random()*.1),s:2.2+Math.random()*3.6,rot:Math.random()*6.28,vr:(Math.random()-.5)*.004,fl:Math.random()*6.28,vf:.004+Math.random()*.01,ph:Math.random()*6.28});
+  for(let i=0;i<ns;i++)FX.amb.push({k:'s',x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.08,vy:-(.02+Math.random()*.08),r:.4+Math.random()*.8,ph:Math.random()*6.28,w:.002+Math.random()*.004,a:.5+Math.random()*.5});
+  fxStart()}
+function fxStart(){if(!show.gold||reduceMQ.matches||FX.raf||!FX.ctx)return;FX.t=performance.now();FX.raf=requestAnimationFrame(fxTick)}
+reduceMQ.addEventListener?.('change',()=>{if(reduceMQ.matches){cancelAnimationFrame(FX.raf);FX.raf=0;FX.ctx&&FX.ctx.clearRect(0,0,W,H)}else fxStart()});
+function burst(x,y,n,spd){if(reduceMQ.matches||!FX.ctx)return;
+  for(let i=0;i<n&&FX.ps.length<900;i++){const a=Math.random()*Math.PI*2,v=(.25+Math.random())*spd;
+    FX.ps.push({x:x+(Math.random()-.5)*14,y:y+(Math.random()-.5)*14,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.2,life:0,max:1000+Math.random()*900,r:.8+Math.random()*1.6})}
+  fxStart()}
+function fxTick(now){const dt=Math.min(40,now-FX.t);FX.t=now;const c=FX.ctx,d=FX.dpr;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);c.globalCompositeOperation='source-over';
+  FX.ps=FX.ps.filter(p=>{p.life+=dt;if(p.life>p.max)return false;const f=dt/16.7;p.x+=p.vx*f;p.y+=p.vy*f;p.vx*=.985;p.vy=p.vy*.985-.006*f;
+    const t=p.life/p.max,al=t<.15?t/.15:1-(t-.15)/.85;c.globalAlpha=al*.75;const r=p.r*(1-t*.4);c.drawImage(FX.sprite,p.x-r*2,p.y-r*2,r*4,r*4);return true});
+  const f=dt/16.7;c.globalCompositeOperation='lighter';
+  for(const p of FX.amb){p.x+=(p.vx+Math.sin(now*.0003+p.ph)*.04)*f;p.y+=p.vy*f;
+    if(p.y<-10){p.y=H+10;p.x=Math.random()*W}if(p.x<-10)p.x=W+10;else if(p.x>W+10)p.x=-10;
+    if(p.k==='f'){p.rot+=p.vr*dt;p.fl+=p.vf*f;const cf=Math.cos(p.fl),face=Math.abs(cf);
+      c.globalCompositeOperation='source-over';c.globalAlpha=.35+.45*face;c.setTransform(d,0,0,d,0,0);c.translate(p.x,p.y);c.rotate(p.rot);c.scale(Math.max(.12,face),1);
+      c.drawImage(p.img,-p.s,-p.s,p.s*2,p.s*2);c.setTransform(d,0,0,d,0,0);
+      if(face>.93){c.globalCompositeOperation='lighter';c.globalAlpha=(face-.93)/.07*.9;const r=p.s*1.1;c.drawImage(FX.sprite,p.x-r*2,p.y-r*2,r*4,r*4)}}
+    else{const tw=.5+.5*Math.sin(now*p.w+p.ph);c.globalCompositeOperation='lighter';c.globalAlpha=p.a*tw*tw*tw;const r=p.r*(.8+.6*tw);c.drawImage(FX.sprite,p.x-r*2,p.y-r*2,r*4,r*4)}}
+  c.globalAlpha=1;c.globalCompositeOperation='source-over';FX.raf=requestAnimationFrame(fxTick)}
+function tip(e,h){const t=$('tip'),b=$('box').getBoundingClientRect();t.innerHTML=h;t.style.display='block';let x=e.clientX-b.left+14,y=e.clientY-b.top+14;if(x+t.offsetWidth>W-8)x-=t.offsetWidth+28;if(y+t.offsetHeight>H-8)y-=t.offsetHeight+28;t.style.left=x+'px';t.style.top=y+'px'}
+function hide(){$('tip').style.display='none'}
+
+let own=[],prevOwn=[],cellN=[],prevFocus=null,lastPanel='';
+function draw(anim){
+  const y=year;own=ptReg.map(ri=>ownerAt(R[ri],y));
+  $('cells').style.display=show.terr?'':'none';
+  const fc=focus!==prevFocus,changed=[];
+  for(let i=0;i<own.length;i++){const o=own[i];if(prevOwn.length&&o!==prevOwn[i])changed.push(i);if(o===prevOwn[i]&&!fc)continue;const n=cellN[i];
+    n.setAttribute('class','cell'+(o?'':' none')+(focus&&o===focus?' on':''));
+    if(o){const c=PM.get(o).color;n.setAttribute('fill',c);n.setAttribute('stroke',c)}}
+  prevOwn=own;prevFocus=focus;
+
+  $('map').classList.toggle('dim',!!focus);
+  d3.select('#pb').style('display',show.terr?null:'none').selectAll('path').data(edges.filter(e=>own[e.i]!==own[e.j]&&(own[e.i]||own[e.j])),e=>e.d).join('path').attr('class','pb').attr('d',e=>e.d);
+  d3.select('#zb').style('display',show.zhou?null:'none');d3.select('#jb').style('display',show.jun?null:'none');
+  overlay(anim);panel();
+}
+function overlay(anim){
+  const y=year,k=T.k,at=ll=>T.apply(proj(ll)),ov=d3.select('#ov');
+  // polity labels: biggest connected group
+  const par=pts.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
+  for(const e of edges)if(own[e.i]&&own[e.i]===own[e.j])par[f(e.i)]=f(e.j);
+  const g=new Map();own.forEach((o,i)=>{if(!o)return;const r=f(i);const q=g.get(r)||{o,n:0,x:0,y:0,m:[]};q.n++;q.x+=pts[i][0];q.y+=pts[i][1];q.m.push(i);g.set(r,q)});
+  const best=new Map();for(const q of g.values()){const b=best.get(q.o);if(!b||q.n>b.n)best.set(q.o,q)}
+  const live=P.filter(p=>alive(p,y));
+  const caps=new Set(live.map(p=>{const c=capAt(p,y);return c&&c[1].replace(/（.*/,'')}).filter(Boolean));
+  const cityXY=[];
+  const nar=W<700,r1=nar?1.4:1,r2=nar?2.2:1.6;
+  const cs=show.city?C.filter(c=>caps.has(c[0])||(c[4]===1&&k>=r1)||k>=r2).map(c=>{const xy=at([c[2],c[3]]);cityXY.push(xy);return {c,xy,cap:caps.has(c[0])}}):[];
+  const L=show.terr?[...best.values()].map(q=>{
+    let a=anchors.get(q.o);
+    if(!a||own[a.seed]!==q.o){const cx=q.x/q.n,cy=q.y/q.n;let sd=q.m[0],bd=1e18;for(const i of q.m){const d=(pts[i][0]-cx)**2+(pts[i][1]-cy)**2;if(d<bd){bd=d;sd=i}}
+      const inside=own[vor.delaunay.find(cx,cy,sd)]===q.o;a={seed:sd,x:inside?cx:pts[sd][0],y:inside?cy:pts[sd][1],dy:0,fresh:true};anchors.set(q.o,a)}
+    const [x,y0]=T.apply([a.x,a.y]),yy=y0+(a.dy||0);const s=17*Math.min(1.3,Math.sqrt(k));
+    return {t:short(PM.get(q.o).name),id:q.o+'@'+a.seed,x,y:yy,s,n:q.n,a}}).sort((a,b)=>b.n-a.n):[];
+  const placed=[];
+  const clash=(l,yy)=>{const w=l.t.length*l.s*.62+10,top=yy-l.s*.85,bot=yy+l.s*.15;
+    return cityXY.filter(([cx,cy])=>cx+40>l.x-w&&cx-6<l.x+w&&cy+8>top&&cy-8<bot).length+placed.filter(o=>Math.abs(o.x-l.x)<(w+o.w)&&o.top<bot+4&&o.bot>top-4).length*3};
+  for(const l of L){const base=l.y;let best=base,bc=1e9;
+    if(l.a.fresh){const po=l.id.split('@')[0];
+      for(const d of [0,1,-1,2,-2]){const yy=base+d*l.s*1.05;if(d){const bp=T.invert([l.x,yy-l.s*.35]);if(own[vor.delaunay.find(bp[0],bp[1],l.a.seed)]!==po)continue}
+        const c=clash(l,yy)+Math.abs(d)*.1;if(c<bc){bc=c;best=yy}if(c<.5)break}
+      l.a.dy=best-base;l.a.fresh=false}l.y=best;placed.push({x:l.x,w:l.t.length*l.s*.62+10,top:best-l.s*.85,bot:best+l.s*.15})}
+  ov.selectAll('text.mt-lbl').data(k>=1.3?MOUNT:[]).join('text').attr('class','mt-lbl').attr('transform',d=>`translate(${at([d[1],d[2]])})`).text(d=>d[0]);
+  const zl=show.zhou&&(k>=1.4||!nar)?zhLab.map(d=>({d,xy:at(d.xy)})).filter(o=>!cityXY.some(([cx,cy])=>Math.abs(cx+20-o.xy[0])<44&&Math.abs(cy-(o.xy[1]-18))<14)&&!placed.some(p=>Math.abs(p.x-o.xy[0])<p.w&&p.top<o.xy[1]-10&&p.bot>o.xy[1]-26)):[];
+  ov.selectAll('text.zh-lbl').data(zl).join('text').attr('class','zh-lbl').attr('transform',o=>`translate(${o.xy})`).attr('dy',-14).text(o=>o.d.t);
+  ov.selectAll('text.pe-lbl').data(PER.filter(p=>{if(y<p.start||y>p.end)return false;const [x,yy]=at([p.lon,p.lat]);return !placed.some(o=>Math.abs(o.x-x)<o.w+20&&o.top<yy+4&&o.bot>yy-14)})).join('text').attr('class','pe-lbl').attr('transform',d=>`translate(${at([d.lon,d.lat])})`).text(d=>d.name);
+  const pl=ov.selectAll('text.pl-lbl').data(L,d=>d.id).join(
+    en=>en.append('text').attr('class','pl-lbl').attr('x',d=>d.x).attr('y',d=>d.y).attr('font-size',d=>d.s).text(d=>d.t).style('opacity',0)
+      .call(e=>e.transition('fade').duration(anim?700:0).ease(d3.easeCubicOut).style('opacity',1)),
+    up=>up,
+    ex=>ex.transition('fade').duration(anim?450:0).style('opacity',0).remove());
+  pl.attr('x',d=>d.x).attr('y',d=>d.y).attr('font-size',d=>d.s);
+  const jl=[];if(show.jun){const occ=cityXY.map(([x,y])=>({x0:x-8,x1:x+60,y0:y-10,y1:y+10})).concat(placed.map(p=>({x0:p.x-p.w,x1:p.x+p.w,y0:p.top,y1:p.bot})));
+    J.forEach((j,i)=>{const [x,y]=T.apply(jpts[i]);if(x<-20||y<-20||x>W+20||y>H+20)return;const n=j.name.replace(/[郡国]$/,'');const w=n.length*11+8;const b={x0:x-w/2,x1:x+w/2,y0:y+3,y1:y+16};
+      const lab=!occ.some(o=>o.x0<b.x1&&o.x1>b.x0&&o.y0<b.y1&&o.y1>b.y0);if(lab)occ.push(b);jl.push({j,x,y,n:lab?n:''})})}
+  const js=ov.selectAll('g.jp').data(jl,d=>d.j.id).join(en=>{const q=en.append('g').attr('class','jp');q.append('rect').attr('x',-3).attr('y',-3).attr('width',6).attr('height',6).attr('transform','rotate(45)');q.append('text').attr('dy',14);
+      q.on('pointermove',(e,d)=>tip(e,`<b>${esc(d.j.name)}</b>治 ${esc(d.j.seat)}${d.j.status==='weak'?'（约略位置）':''}<br>今 ${esc(d.j.modern)}<br><span style="color:var(--mute);font-size:12px">${esc(ZM.get(d.j.zhou))}　·　出处：维基百科</span>`)).on('pointerleave',hide);return q});
+  js.attr('transform',d=>`translate(${d.x},${d.y})`).classed('weak',d=>d.j.status==='weak').select('text').text(d=>d.n);
+  const sel=ov.selectAll('g.ct').data(cs,d=>d.c[0]).join(en=>{const q=en.append('g').style('opacity',0);q.transition('fade').duration(anim?600:0).style('opacity',1);q.append('circle');q.append('text').attr('dy',4);
+      q.on('pointermove',(e,d)=>tip(e,`<b>${esc(d.c[0])}</b>今${esc(d.c[1])}${d.cap?'　·　都城':''}`)).on('pointerleave',hide);return q},up=>up,ex=>ex.transition('fade').duration(anim?400:0).style('opacity',0).remove());
+  sel.attr('class',d=>'ct'+(d.cap?' cap':'')).attr('transform',d=>`translate(${d.xy})`);
+  sel.select('circle').transition('cap').duration(anim?500:0).attr('r',d=>d.cap?5:3.2);
+  const hid=d=>!d.cap&&placed.some(o=>{const x0=d.xy[0]+6,x1=x0+d.c[0].length*12.5,y0=d.xy[1]-9,y1=d.xy[1]+5;return x0<o.x+o.w&&x1>o.x-o.w&&y0<o.bot+2&&y1>o.top-2});
+  sel.select('text').attr('dx',d=>d.cap?9:7).text(d=>hid(d)?'':d.c[0]);
+  sel.filter(d=>d.cap).raise();
+}
+function panel(){
+  const y=year,live=P.filter(p=>alive(p,y));
+  const yr=$('yr');yr.innerHTML=`${y}<small>年</small>`;yr.style.animation='none';void yr.offsetWidth;yr.style.animation='';if(+$('sl').value!==y)$('sl').value=y;
+  $('cur').style.left=`calc(${pcY(y)}% - 1px)`;
+  const sig=live.map(p=>p.id+capAt(p,y)?.[1]+ghAt(p,y)?.[1]).join()+focus+'|'+y;if(sig===lastPanel)return;lastPanel=sig;
+  const n16=live.filter(p=>p.sixteen).length;
+  $('era').textContent=`${live.length} 国并立${n16?` · 十六国其 ${n16}`:''}`;
+  
+  $('pl').innerHTML=live.map(p=>{const c=capAt(p,y);return `<li><button data-id="${esc(p.id)}" aria-pressed="${focus===p.id}"><span class="dia" style="border-color:${esc(p.color)};background:${esc(p.color)}"></span><span><span class="meta">${(g=>g?(g[1]==='奉晋正朔'?'奉晋正朔':'国号 '+esc(g[1]))+' · ':'')(ghAt(p,y))}${c?'都 '+esc(c[1])+' · ':''}${p.start}—${p.end}</span><span class="nm">${esc(p.name)}${p.sixteen?'<span class="tag">十六国</span>':''}</span></span></button></li>`}).join('');
+  const ev=[];
+  P.forEach(p=>{if(p.start===y)ev.push(`<b>${esc(p.name)}</b>建立`);if(p.end===y)ev.push(`<b>${esc(p.name)}</b>亡`);const c=capAt(p,y),c0=capAt(p,y-1);if(alive(p,y)&&c&&c0&&c[0]===y&&c[1]!==c0[1])ev.push(`<b>${esc(p.name)}</b>迁都${esc(c[1])}`);const g=ghAt(p,y),g0=ghAt(p,y-1);if(alive(p,y)&&g&&g0&&g[0]===y&&g[1]!==g0[1])ev.push(`<b>${esc(p.name)}</b>改国号为${esc(g[1])}`)});
+  if(y>Y0)R.forEach(r=>{const a=ownerAt(r,y-1),b=ownerAt(r,y);if(a!==b){const nm=id=>id?esc(short(PM.get(id).name)):'化外';ev.push(`${esc(r.name)}：${nm(a)} → ${nm(b)}`)}});
+  $('ev').innerHTML=ev.length?ev.map(t=>`<li>${t}</li>`).join(''):'<li class="q">与上一年相同</li>';
+  document.querySelectorAll('.bar').forEach(b=>{const p=PM.get(b.dataset.id);b.classList.toggle('on',alive(p,y));b.classList.toggle('f',focus===p.id)});
+  document.querySelectorAll('.ept').forEach(n=>{const ey=EVENTS[+n.dataset.k][0];n.classList.toggle('past',ey<=y);n.classList.toggle('on',ey===y)});
+  const cur=EVENTS.filter(e=>e[0]===y),prev=EVENTS.filter(e=>e[0]<y).pop(),hv=$('hev');
+  hv.className=cur.length?'':'past';hv.textContent=cur.length?cur.map(e=>e[1]).join('；'):(prev?`前事 · ${prev[0]} ${prev[1]}`:'');
+  try{localStorage.setItem('sl16-year',y)}catch(e){}
+}
+const EVENTS=[[304,'刘渊称汉王，李雄建成汉',1],[311,'永嘉之乱',1],[316,'晋愍帝降，长安陷落',1],[317,'司马睿称晋王',1],
+ [319,'刘曜改号赵，石勒称王',0],[350,'冉闵称帝',0],[351,'苻健称秦天王',0],[352,'慕容儁杀冉闵，取邺',0],[370,'前秦灭前燕',0],
+ [376,'前秦灭前凉与代',1],[383,'淝水之战',1],[384,'慕容垂、姚苌称王',0],[386,'拓跋氏复国',0],[394,'后秦灭前秦',0],
+ [395,'参合陂之战',0],[407,'赫连勃勃称天王',0],[410,'刘裕灭南燕',0],[417,'刘裕灭后秦',1],[420,'刘裕代晋建宋',1],
+ [431,'夏灭西秦',0],[436,'北魏灭北燕',0],[439,'北魏灭北凉',1]];
+const pcY=y=>(y-Y0)/(Y1-Y0)*100;
+function gantt(){
+  const g=$('gantt'),w=g.clientWidth||900,narrow=w<700,NR=narrow?2:3,rows=Array.from({length:NR},()=>[]),place={};
+  let h='<div class="axis"></div>';
+  for(let y=310;y<=430;y+=10)h+=`<span class="tk" style="left:${pcY(y)}%"></span>`;
+  const order=EVENTS.map((e,k)=>k).sort((a,b)=>EVENTS[b][2]-EVENTS[a][2]||EVENTS[a][0]-EVENTS[b][0]);
+  for(const k of order){const [y,t,m]=EVENTS[k];if(narrow&&!m)continue;
+    const x=pcY(y)/100*w,lw=t.length*13+46,right=x+lw>w-4,a=right?x-lw+8:x-8,b=a+lw;
+    for(let i=0;i<NR;i++){if(!rows[i].some(([p,q])=>a<q+12&&b>p-12)){rows[i].push([a,b]);place[k]={r:i,right};break}}}
+  EVENTS.forEach(([y,t,m],k)=>{const P=place[k],top=P?P.r*24:0;
+    h+=`<div class="ept${m?' maj':''}" data-k="${k}" style="left:${pcY(y)}%"><span class="dot"></span>${P?`<span class="stem" style="top:${top+22}px"></span><button class="lab" data-y="${y}" style="top:${top}px;${P.right?'left:auto;right:-7px;':''}"><i>${y}</i>${esc(t)}</button>`:''}</div>`;
+  });
+  g.querySelectorAll('.axis,.tk,.ept').forEach(n=>n.remove());
+  g.insertAdjacentHTML('afterbegin',h);
+  const tk=[304,320,340,360,380,400,420,439];
+  $('ticks').innerHTML=tk.map(y=>`<span style="left:${pcY(y)}%">${y}</span>`).join('');
+}
+function lanes(){
+  const ps=[...P].filter(p=>p.end>=Y0).sort((a,b)=>a.start-b.start||b.end-a.end),L=[];
+  for(const p of ps){const st=Math.max(p.start,Y0);let l=L.findIndex(e=>e<st);if(l<0){L.push(0);l=L.length-1}L[l]=Math.min(p.end,Y1)+1;p._l=l}
+  const x=y=>pcY(Math.max(Y0,Math.min(Y1,y)));
+  $('lanes').innerHTML=L.map((_,l)=>`<div class="lane">${ps.filter(p=>p._l===l).map(p=>`<span class="bar" data-id="${esc(p.id)}" style="left:${x(p.start)}%;width:${Math.max(.4,x(p.end)-x(p.start))}%;--c:${esc(p.color)}" title="${esc(p.name)} ${p.start}–${p.end}">${esc(short(p.name))}</span>`).join('')}</div>`).join('');
+}
+function setLanes(open,relayout){const l=$('lanes'),b=$('ltog');l.classList.toggle('open',open);b.setAttribute('aria-expanded',open);
+  try{localStorage.setItem('sl16-lanes',open?'1':'0')}catch(e){}
+}
+const LH0=12;let lh=LH0;try{const v=+localStorage.getItem('sl16-lh');if(v>=8&&v<=32)lh=v}catch(e){}
+function setLh(v){lh=Math.max(8,Math.min(32,Math.round(v)));document.documentElement.style.setProperty('--lh',lh+'px');try{localStorage.setItem('sl16-lh',lh)}catch(e){}}
+setLh(lh);
+(()=>{const g=$('grip');let y0=0,l0=0,drag=false;
+  g.addEventListener('pointerdown',e=>{drag=true;y0=e.clientY;l0=lh;g.setPointerCapture(e.pointerId);g.classList.add('on');$('lanes').style.transition='none'});
+  g.addEventListener('pointermove',e=>{if(!drag)return;const dy=y0-e.clientY,n=Math.max(1,$('lanes').children.length);
+    if(!$('lanes').classList.contains('open')){if(dy>16){setLanes(true);y0=e.clientY;l0=lh}return}
+    setLh(l0+dy/n);if(dy<-40&&lh<=8)setLanes(false)});
+  const end=()=>{drag=false;g.classList.remove('on');$('lanes').style.transition=''};
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  g.addEventListener('dblclick',()=>setLh(LH0));
+  g.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){e.preventDefault();if(!$('lanes').classList.contains('open'))setLanes(true);else setLh(lh+2)}
+    if(e.key==='ArrowDown'){e.preventDefault();if(lh<=8)setLanes(false);else setLh(lh-2)}});
+})();
+$('ltog').addEventListener('click',()=>setLanes(!$('lanes').classList.contains('open'),true));
+$('gantt').addEventListener('click',e=>{const b=e.target.closest('.lab');if(!b)return;stop();setYear(+b.dataset.y)});
+function setYear(y){year=Math.max(Y0,Math.min(Y1,y));draw(true)}
+function stop(){cancelAnimationFrame(timer);timer=null;$('play').textContent='播放'}
+$('sl').addEventListener('input',e=>{stop();setYear(+e.target.value)});
+$('prev').onclick=()=>{stop();setYear(year-1)};$('next').onclick=()=>{stop();setYear(year+1)};
+$('play').onclick=()=>{if(timer)return stop();if(year>=Y1)setYear(Y0);$('play').textContent='暂停';let t0=performance.now();const tick=now=>{if(!timer)return;if(now-t0>=650){t0=now;if(year>=Y1)return stop();setYear(year+1)}timer=requestAnimationFrame(tick)};timer=requestAnimationFrame(tick)};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft'){stop();setYear(year-1)}if(e.key==='ArrowRight'){stop();setYear(year+1)}});
+$('pl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;focus=focus===b.dataset.id?null:b.dataset.id;draw()});
+$('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.k)return;const k=b.dataset.k;show[k]=!show[k];b.setAttribute('aria-pressed',show[k]);
+  if(k==='mist'||k==='gold'){applyFx();try{localStorage.setItem('sl16-fx',JSON.stringify({mist:show.mist,gold:show.gold}))}catch(e){}}else draw()});
+function applyFx(){document.querySelector('#box .mist').style.display=show.mist?'':'none';document.querySelector('#box .waves').style.display=show.mist?'':'none';
+  if(show.gold)fxStart();else{cancelAnimationFrame(FX.raf);FX.raf=0;FX.ctx&&FX.ctx.clearRect(0,0,W,H)}}
+try{const f=JSON.parse(localStorage.getItem('sl16-fx')||'{}');['mist','gold'].forEach(k=>{if(typeof f[k]==='boolean'){show[k]=f[k];document.querySelector(`#layers [data-k=${k}]`).setAttribute('aria-pressed',f[k])}})}catch(e){}
+$('reset').onclick=()=>svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity);
+$('zin').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.6);
+$('zout').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1/1.6);
+new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh',$('dock').offsetHeight+'px')).observe($('dock'));
+let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(R){T=d3.zoomIdentity;layout();gantt();lastPanel='';panel()}},120)});
+
+Promise.all(['polities','regions','zhou','cities','jun'].map(n=>fetch(`data/${n}.json`)).concat(fetch('data/land.geojson')).map(p=>p.then(r=>{if(!r.ok)throw new Error(r.url);return r.json()})))
+.then(([pj,rj,zj,cj,jj,land])=>{J=jj.jun.filter(j=>j.lon!=null&&j.status!=='pending');
+  P=pj.polities;PER=pj.periphery;R=rj.regions;Z=zj.zhou;C=cj.cities;LAND=land;
+  PM=new Map(P.map(p=>[p.id,p]));ZM=new Map(Z.map(z=>[z.id,z.name]));
+  try{const s=+localStorage.getItem('sl16-year');if(s>=Y0&&s<=Y1)year=s}catch(e){}
+  const hd=window.claude?.hot?.data;if(hd&&hd.y)year=hd.y;
+  window.claude?.hot?.snapshot?.(()=>({y:year}));
+  lanes();try{setLanes(localStorage.getItem('sl16-lanes')==='1',false)}catch(e){setLanes(false,false)}gantt();layout();$('load')?.remove();ro.observe($('box'));
+}).catch(err=>{$('load').textContent='地图数据载入失败：'+err.message});
+}
+</script>
+</body>
+</html>
