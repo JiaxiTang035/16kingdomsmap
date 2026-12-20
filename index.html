@@ -131,20 +131,22 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 #hev.past{color:var(--mute)}
 #cur{position:absolute;top:0;bottom:0;z-index:1;width:1px;background:var(--zhu);pointer-events:none;transition:left .45s cubic-bezier(.2,.7,.2,1)}
 #cur::after{content:"";position:absolute;top:-3px;left:-3px;width:7px;height:7px;border-radius:50%;background:var(--zhu)}
-#sl{position:absolute;left:0;top:64px;bottom:0;width:100%;height:auto;margin:0;opacity:0;cursor:ew-resize}
+#sl{position:absolute;left:0;top:64px;bottom:0;width:100%;height:auto;margin:0;opacity:0;pointer-events:none}
+.tl{touch-action:pan-y;cursor:ew-resize}
 .ticks{margin-top:12px}
 .ticks{position:relative;height:16px;font-size:11px;letter-spacing:.15em;color:var(--mute)}
 .ticks span{position:absolute;transform:translateX(-50%)}
 @media(max-width:900px){
  .app{height:auto;min-height:0;overflow:visible;display:flex;flex-direction:column}
  #box{order:0}.dock{order:1;border-top:0}.panel{order:2}
- #box{position:relative;height:62svh;min-height:440px}
- .panel{position:static;width:auto;background:none;border:0;border-top:1px solid var(--faint);padding:22px 20px}
+ #box{position:relative;height:54svh;min-height:380px}
+ .panel{position:static;width:auto;background:none;border:0;border-top:1px solid var(--faint);padding:14px 20px 22px}
  .dock{position:static;background:var(--bg);padding:0 20px 18px;display:block}
- .yrow{flex-direction:column;align-items:flex-start;gap:6px}.btns{margin-left:-12px}
+ .yrow{display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:14px;row-gap:2px;padding-bottom:14px;margin-bottom:14px}
+ #yr{font-size:52px;grid-row:1/span 2}.yrow>:not(#yr):not(.btns){grid-column:2}.btns{grid-column:1/-1;margin-left:-12px}
  .gantt{height:84px}
- .brand{left:20px;top:20px}.brand h1{letter-spacing:.35em}
- .layers{top:76px;left:12px;right:auto}
+ .brand{left:20px;top:12px}.brand h1{letter-spacing:.35em}
+ .layers{top:58px;left:12px;right:auto}
  .layers button{padding:0 8px;letter-spacing:.15em}.zoom{left:auto;right:6px;top:31svh}
 }
 </style>
@@ -237,7 +239,7 @@ function layout(){
   svg.attr('viewBox',`0 0 ${W} ${H}`);
   const wide=W>900,pad=W<600?8:30;
   const dockBase=$('dock').offsetHeight-$('lanes').offsetHeight;
-  proj.fitExtent(wide?[[90,80],[W-390,H-dockBase-16]]:[[pad,pad+40],[W-pad,H-pad]],{type:'MultiPoint',coordinates:(([x0,y0,x1,y1])=>{const c=[];for(let i=0;i<=10;i++){const x=x0+(x1-x0)*i/10;c.push([x,y0],[x,y1])}return c})(W<600?[96,21,123,43]:[92,20,125,45])});
+  proj.fitExtent(wide?[[90,80],[W-390,H-dockBase-16]]:[[pad,W<600?100:pad+40],[W-pad,H-pad]],{type:'MultiPoint',coordinates:(([x0,y0,x1,y1])=>{const c=[];for(let i=0;i<=10;i++){const x=x0+(x1-x0)*i/10;c.push([x,y0],[x,y1])}return c})(W<600?[96,21,123,43]:[92,20,125,45])});
   pts=[];ptReg=[];ptZ=[];
   R.forEach((r,ri)=>r.seeds.forEach((s,k)=>{pts.push(proj(s));ptReg.push(ri);ptZ.push(r.zhou[k])}));
   vor=d3.Delaunay.from(pts).voronoi([-W,-H,2*W,2*H]);
@@ -445,6 +447,11 @@ $('gantt').addEventListener('click',e=>{const b=e.target.closest('.lab');if(!b)r
 function setYear(y){year=Math.max(Y0,Math.min(Y1,y));draw(true)}
 function stop(){cancelAnimationFrame(timer);timer=null;$('play').textContent='播放'}
 $('sl').addEventListener('input',e=>{stop();setYear(+e.target.value)});
+{const tl=document.querySelector('.tl');let pid=null;
+  const yAt=e=>{const r=$('gantt').getBoundingClientRect();return Math.round(Y0+Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(Y1-Y0))};
+  tl.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('.lab,#grip,#ltog,button'))return;pid=e.pointerId;try{tl.setPointerCapture(pid)}catch(_){}stop();const y=yAt(e);if(y!==year)setYear(y)});
+  tl.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const y=yAt(e);if(y!==year)setYear(y)});
+  const end=e=>{if(e.pointerId===pid)pid=null};tl.addEventListener('pointerup',end);tl.addEventListener('pointercancel',end);}
 $('prev').onclick=()=>{stop();setYear(year-1)};$('next').onclick=()=>{stop();setYear(year+1)};
 $('play').onclick=()=>{if(timer)return stop();if(year>=Y1)setYear(Y0);$('play').textContent='暂停';let t0=performance.now();const tick=now=>{if(!timer)return;if(now-t0>=650){t0=now;if(year>=Y1)return stop();setYear(year+1)}timer=requestAnimationFrame(tick)};timer=requestAnimationFrame(tick)};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft'){stop();setYear(year-1)}if(e.key==='ArrowRight'){stop();setYear(year+1)}});
