@@ -142,11 +142,11 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
  #box{position:relative;height:54svh;min-height:380px}
  .panel{position:static;width:auto;background:none;border:0;border-top:1px solid var(--faint);padding:14px 20px 22px}
  .dock{position:static;background:var(--bg);padding:0 20px 18px;display:block}
- .yrow{display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:14px;row-gap:2px;padding-bottom:14px;margin-bottom:14px}
- #yr{font-size:52px;grid-row:1/span 2}.yrow>:not(#yr):not(.btns){grid-column:2}.btns{grid-column:1/-1;margin-left:-12px}
+ .yrow{display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:14px;row-gap:6px;padding-bottom:14px;margin-bottom:14px}
+ #yr{font-size:52px;grid-row:1;grid-column:1}.btns{grid-row:1;grid-column:2;justify-self:end;align-self:center;margin:0 -10px 0 0;padding:0}.yrow>:not(#yr):not(.btns){grid-column:1/-1}
  .gantt{height:84px}
- .brand{left:20px;top:12px}.brand h1{letter-spacing:.35em}
- .layers{top:58px;left:12px;right:auto}
+ .brand{left:20px;top:20px}.brand h1{letter-spacing:.35em}
+ .layers{top:76px;left:12px;right:auto}
  .layers button{padding:0 8px;letter-spacing:.15em}.zoom{left:auto;right:6px;top:31svh}
 }
 </style>
@@ -239,7 +239,7 @@ function layout(){
   svg.attr('viewBox',`0 0 ${W} ${H}`);
   const wide=W>900,pad=W<600?8:30;
   const dockBase=$('dock').offsetHeight-$('lanes').offsetHeight;
-  proj.fitExtent(wide?[[90,80],[W-390,H-dockBase-16]]:[[pad,W<600?100:pad+40],[W-pad,H-pad]],{type:'MultiPoint',coordinates:(([x0,y0,x1,y1])=>{const c=[];for(let i=0;i<=10;i++){const x=x0+(x1-x0)*i/10;c.push([x,y0],[x,y1])}return c})(W<600?[96,21,123,43]:[92,20,125,45])});
+  proj.fitExtent(wide?[[90,80],[W-390,H-dockBase-16]]:[[pad,W<600?118:pad+40],[W-pad,H-pad]],{type:'MultiPoint',coordinates:(([x0,y0,x1,y1])=>{const c=[];for(let i=0;i<=10;i++){const x=x0+(x1-x0)*i/10;c.push([x,y0],[x,y1])}return c})(W<600?[96,21,123,43]:[92,20,125,45])});
   pts=[];ptReg=[];ptZ=[];
   R.forEach((r,ri)=>r.seeds.forEach((s,k)=>{pts.push(proj(s));ptReg.push(ri);ptZ.push(r.zhou[k])}));
   vor=d3.Delaunay.from(pts).voronoi([-W,-H,2*W,2*H]);
