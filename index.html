@@ -103,7 +103,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .btns .go:hover{border-color:var(--ink)}
 .tl{position:relative;margin-top:8px;user-select:none}
 .tl:focus-within{outline:1px solid rgba(196,73,45,.7);outline-offset:8px}
-.gantt{position:relative;height:90px}
+.gantt{position:relative;height:var(--gh,90px)}
 .lanes{position:relative;margin-top:6px;max-height:0;overflow:hidden;transition:max-height .45s ease,margin .45s ease}
 .lanes.open{max-height:calc(var(--lh,12px) * 24)}
 .grip{position:absolute;top:0;left:50%;width:120px;height:14px;margin-left:-60px;cursor:ns-resize;touch-action:none;z-index:2}
@@ -139,12 +139,12 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 @media(max-width:900px){
  .app{height:auto;min-height:0;overflow:visible;display:flex;flex-direction:column}
  #box{order:0}.dock{order:1;border-top:0}.panel{order:2}
- #box{position:relative;height:54svh;min-height:380px}
+ #box{position:relative;height:calc(54svh - var(--ghd,0px));min-height:calc(380px - var(--ghd,0px))}
  .panel{position:static;width:auto;background:none;border:0;border-top:1px solid var(--faint);padding:14px 20px 22px}
  .dock{position:static;background:var(--bg);padding:0 20px 18px;display:block}
  .yrow{display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:14px;row-gap:6px;padding-bottom:14px;margin-bottom:14px}
  #yr{font-size:52px;grid-row:1;grid-column:1}.btns{grid-row:1;grid-column:2;justify-self:end;align-self:center;margin:0 -10px 0 0;padding:0}.yrow>:not(#yr):not(.btns){grid-column:1/-1}
- .gantt{height:84px}
+ .gantt{height:var(--gh,84px)}
  .brand{left:20px;top:20px}.brand h1{letter-spacing:.35em}
  .layers{top:76px;left:12px;right:auto}
  .layers button{padding:0 8px;letter-spacing:.15em}.zoom{left:auto;right:6px;top:31svh}
@@ -192,7 +192,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
     </details>
   </aside>
   <section class="dock" id="dock" aria-label="年表">
-    <div class="grip" id="grip" role="separator" aria-orientation="horizontal" aria-label="拖动调整年表高度，双击恢复" tabindex="0"></div>
+    <div class="grip" id="grip" role="separator" aria-orientation="horizontal" aria-label="拖动调整时间轴高度，双击恢复" tabindex="0"></div>
     <div class="tlcol">
     <div class="tl"><div id="cur"></div><div class="gantt" id="gantt"></div><div class="lanes" id="lanes" aria-label="政权年表"></div><input id="sl" type="range" min="304" max="439" step="1" value="383" aria-label="年份，可拖动年表"></div>
     <div class="ticks" id="ticks"></div>
@@ -404,11 +404,11 @@ const EVENTS=[[304,'刘渊称汉王，李雄建成汉',1],[311,'永嘉之乱',1]
  [431,'夏灭西秦',0],[436,'北魏灭北燕',0],[439,'北魏灭北凉',1]];
 const pcY=y=>(y-Y0)/(Y1-Y0)*100;
 function gantt(){
-  const g=$('gantt'),w=g.clientWidth||900,narrow=w<700,NR=narrow?2:3,rows=Array.from({length:NR},()=>[]),place={};
+  const g=$('gantt'),w=g.clientWidth||900,narrow=w<700,NR=Math.max(1,Math.min(8,Math.floor(($('gantt').clientHeight-42)/24))),rows=Array.from({length:NR},()=>[]),place={};
   let h='<div class="axis"></div>';
   for(let y=310;y<=430;y+=10)h+=`<span class="tk" style="left:${pcY(y)}%"></span>`;
   const order=EVENTS.map((e,k)=>k).sort((a,b)=>EVENTS[b][2]-EVENTS[a][2]||EVENTS[a][0]-EVENTS[b][0]);
-  for(const k of order){const [y,t,m]=EVENTS[k];if(narrow&&!m)continue;
+  for(const k of order){const [y,t,m]=EVENTS[k];if(narrow&&!m&&NR<3)continue;
     const x=pcY(y)/100*w,lw=t.length*13+46,right=x+lw>w-4,a=right?x-lw+8:x-8,b=a+lw;
     for(let i=0;i<NR;i++){if(!rows[i].some(([p,q])=>a<q+12&&b>p-12)){rows[i].push([a,b]);place[k]={r:i,right};break}}}
   EVENTS.forEach(([y,t,m],k)=>{const P=place[k],top=P?P.r*24:0;
@@ -431,16 +431,19 @@ function setLanes(open,relayout){const l=$('lanes'),b=$('ltog');l.classList.togg
 const LH0=12;let lh=LH0;try{const v=+localStorage.getItem('sl16-lh');if(v>=8&&v<=32)lh=v}catch(e){}
 function setLh(v){lh=Math.max(8,Math.min(32,Math.round(v)));document.documentElement.style.setProperty('--lh',lh+'px');try{localStorage.setItem('sl16-lh',lh)}catch(e){}}
 setLh(lh);
-(()=>{const g=$('grip');let y0=0,l0=0,drag=false;
-  g.addEventListener('pointerdown',e=>{drag=true;y0=e.clientY;l0=lh;g.setPointerCapture(e.pointerId);g.classList.add('on');$('lanes').style.transition='none'});
-  g.addEventListener('pointermove',e=>{if(!drag)return;const dy=y0-e.clientY,n=Math.max(1,$('lanes').children.length);
-    if(!$('lanes').classList.contains('open')){if(dy>16){setLanes(true);y0=e.clientY;l0=lh}return}
-    setLh(l0+dy/n);if(dy<-40&&lh<=8)setLanes(false)});
-  const end=()=>{drag=false;g.classList.remove('on');$('lanes').style.transition=''};
+const GH0=()=>innerWidth<=900?84:90;let gh=null;try{const v=+localStorage.getItem('sl16-gh');if(v>=56&&v<=320)gh=v}catch(e){}
+let ghT;function setGh(v,save=true){gh=v==null?null:Math.max(56,Math.min(320,Math.round(v)));const r=document.documentElement.style;
+  if(gh==null){r.removeProperty('--gh');r.removeProperty('--ghd')}else{r.setProperty('--gh',gh+'px');r.setProperty('--ghd',(gh-GH0())+'px')}
+  if(save)try{gh==null?localStorage.removeItem('sl16-gh'):localStorage.setItem('sl16-gh',gh)}catch(e){}
+  if(R)gantt();clearTimeout(ghT);ghT=setTimeout(()=>{if(R&&innerWidth>900){T=d3.zoomIdentity;layout();lastPanel='';panel()}},180)}
+setGh(gh,false);
+(()=>{const g=$('grip');let y0=0,h0=0,drag=false;
+  g.addEventListener('pointerdown',e=>{drag=true;y0=e.clientY;h0=$('gantt').clientHeight;g.setPointerCapture(e.pointerId);g.classList.add('on');e.preventDefault()});
+  g.addEventListener('pointermove',e=>{if(!drag)return;setGh(h0+(y0-e.clientY))});
+  const end=()=>{drag=false;g.classList.remove('on')};
   g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
-  g.addEventListener('dblclick',()=>setLh(LH0));
-  g.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){e.preventDefault();if(!$('lanes').classList.contains('open'))setLanes(true);else setLh(lh+2)}
-    if(e.key==='ArrowDown'){e.preventDefault();if(lh<=8)setLanes(false);else setLh(lh-2)}});
+  g.addEventListener('dblclick',()=>setGh(null));
+  g.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){e.preventDefault();setGh($('gantt').clientHeight+12)}if(e.key==='ArrowDown'){e.preventDefault();setGh($('gantt').clientHeight-12)}});
 })();
 $('ltog').addEventListener('click',()=>setLanes(!$('lanes').classList.contains('open'),true));
 $('gantt').addEventListener('click',e=>{const b=e.target.closest('.lab');if(!b)return;stop();setYear(+b.dataset.y)});
