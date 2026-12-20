@@ -58,14 +58,6 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .layers button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
 .layers button:hover,.zoom button:hover{color:var(--ink)}
 .layers .sep{width:1px;height:14px;background:var(--faint);margin:0 6px}
-.layers{flex-wrap:wrap;justify-content:flex-end}
-.bmop{display:none;align-items:center;gap:8px;font-size:12px;color:var(--mute);padding:0 4px}
-.bm-on .layers button,.bm-on .brand{text-shadow:0 0 6px rgba(10,12,11,.9),0 0 2px rgba(10,12,11,.9)}
-.bmop.on{display:flex}.bmop input{width:96px;accent-color:var(--zhu);height:28px}.bmop output{min-width:3.2em;text-align:right;color:var(--ink);letter-spacing:.05em}
-#bm{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transform-origin:0 0;display:none}
-#bmsrc{position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none}
-#bmattr{position:absolute;left:12px;bottom:calc(var(--dockh,0px) + 6px);z-index:2;font-size:10px;color:var(--mute);letter-spacing:.05em;display:none}#bmattr a{color:inherit}
-#bmmsg{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:3;background:rgba(10,12,11,.94);border:1px solid var(--faint);padding:8px 14px;font-size:12px;letter-spacing:.15em;display:none}
 .zoom{position:absolute;left:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column}
 .zoom button{min-width:44px;font-size:20px;letter-spacing:0;font-weight:200}
 .panel{position:absolute;top:84px;right:24px;bottom:calc(var(--dockh,240px) + 16px);transition:bottom .45s ease;width:330px;overflow:auto;background:rgba(13,17,16,.9);border:1px solid var(--faint);padding:22px 24px;scrollbar-width:thin}
@@ -152,8 +144,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
  .yrow{flex-direction:column;align-items:flex-start;gap:6px}.btns{margin-left:-12px}
  .gantt{height:84px}
  .brand{left:20px;top:20px}.brand h1{letter-spacing:.35em}
- .layers{top:76px;left:12px;right:auto;justify-content:flex-start}.bmop.on{flex-basis:100%;padding:0 8px 4px}.bmop input{width:160px}
- #bmattr{bottom:6px}
+ .layers{top:76px;left:12px;right:auto}
  .layers button{padding:0 8px;letter-spacing:.15em}.zoom{left:auto;right:6px;top:31svh}
 }
 </style>
@@ -161,14 +152,11 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
   <div id="box">
     <div class="waves" aria-hidden="true"><i class="m4"></i></div>
     <svg id="base" aria-hidden="true"></svg>
-    <canvas id="bm" aria-hidden="true"></canvas>
     <div class="mist" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i></div>
     <svg id="map" role="img" aria-label="十六国疆域地图"></svg>
     <canvas id="fx" aria-hidden="true"></canvas>
     <div id="tip"></div>
     <div id="load">展 开 地 图</div>
-    <div id="bmattr">底图 © <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
-    <div id="bmmsg" role="status"></div>
   </div>
   <div class="brand"><h1>十六国</h1><p>公元三〇四 — 四三九年</p></div>
   <nav class="layers" id="layers" aria-label="图层">
@@ -177,8 +165,6 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
     <button data-k="zhou" aria-pressed="true">州界</button>
     <button data-k="city" aria-pressed="true">城市</button>
     <button data-k="jun" aria-pressed="false">郡</button><span class="sep"></span>
-    <button data-k="bm" aria-pressed="false">今图</button>
-    <label class="bmop" id="bmop"><input type="range" id="bmo" min="0" max="100" step="5" value="50" aria-label="今图叠加比例"><output id="bmov">50%</output></label><span class="sep"></span>
     <button data-k="mist" aria-pressed="true">云雾</button>
     <button data-k="gold" aria-pressed="true">金箔</button>
   </nav>
@@ -238,7 +224,7 @@ let year=383,show={terr:true,zhou:true,city:true,jun:false,mist:true,gold:true},
 const svg=d3.select('#map');
 const proj=d3.geoConicConformal().parallels([25,45]).rotate([-107,0]);
 const gp=d3.geoPath(proj);
-let ovq=0;const zoom=d3.zoom().scaleExtent([1,9]).on('zoom',e=>{T=e.transform;d3.select('#mg').attr('transform',T);d3.select('#bgg').attr('transform',T);bmMove();if(!ovq)ovq=requestAnimationFrame(()=>{ovq=0;overlay()})});
+let ovq=0;const zoom=d3.zoom().scaleExtent([1,9]).on('zoom',e=>{T=e.transform;d3.select('#mg').attr('transform',T);d3.select('#bgg').attr('transform',T);if(!ovq)ovq=requestAnimationFrame(()=>{ovq=0;overlay()})});
 
 const ownerAt=(r,y)=>{let o=null;for(const [yy,p] of r.tl){if(yy<=y)o=p;else break}return o};
 const alive=(p,y)=>y>=p.start&&y<=p.end&&!(p.gaps||[]).some(([a,b])=>y>=a&&y<=b);
@@ -286,7 +272,7 @@ function layout(){
       tip(e,`<b>${esc(r.name)}</b>${esc(p?p.name:'不属所列政权')}${z?'　·　'+esc(ZM.get(z)):''}`)})
     .on('pointerleave',hide);
   svg.append('g').attr('id','ov');
-  fxInit();applyFx();BM.T0=null;$('bm').style.transform='';bmApply();
+  fxInit();applyFx();
   svg.call(zoom).on('dblclick.zoom',null);
   svg.call(zoom.transform,T);
   draw();
@@ -464,84 +450,9 @@ $('play').onclick=()=>{if(timer)return stop();if(year>=Y1)setYear(Y0);$('play').
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft'){stop();setYear(year-1)}if(e.key==='ArrowRight'){stop();setYear(year+1)}});
 $('pl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;focus=focus===b.dataset.id?null:b.dataset.id;draw()});
 $('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.k)return;const k=b.dataset.k;show[k]=!show[k];b.setAttribute('aria-pressed',show[k]);
-  if(k==='bm'){bmApply();bmSave();return}
   if(k==='mist'||k==='gold'){applyFx();try{localStorage.setItem('sl16-fx',JSON.stringify({mist:show.mist,gold:show.gold}))}catch(e){}}else draw()});
 function applyFx(){document.querySelector('#box .mist').style.display=show.mist?'':'none';document.querySelector('#box .waves').style.display=show.mist?'':'none';
   if(show.gold)fxStart();else{cancelAnimationFrame(FX.raf);FX.raf=0;FX.ctx&&FX.ctx.clearRect(0,0,W,H)}}
-
-/* ---- 今图: OpenFreeMap basemap, rendered off-screen in Web Mercator, warped onto this map's projection ---- */
-const BM={map:null,lib:null,T0:null,busy:false,again:false,t:0,op:50};
-show.bm=false;
-try{const b=JSON.parse(localStorage.getItem('sl16-bm')||'{}');if(typeof b.op==='number')BM.op=b.op;if(b.on===true)show.bm=true}catch(e){}
-$('bmo').value=BM.op;$('bmov').textContent=BM.op+'%';
-document.querySelector('#layers [data-k=bm]').setAttribute('aria-pressed',show.bm);
-function bmSave(){try{localStorage.setItem('sl16-bm',JSON.stringify({on:show.bm,op:BM.op}))}catch(e){}}
-$('bmo').addEventListener('input',e=>{BM.op=+e.target.value;$('bmov').textContent=BM.op+'%';$('bm').style.opacity=BM.op/100;bmSave()});
-function bmMsg(t){const m=$('bmmsg');m.textContent=t;m.style.display=t?'block':'none';if(t)setTimeout(()=>{if(m.textContent===t)m.style.display='none'},5000)}
-function bmApply(){
-  $('bmop').classList.toggle('on',show.bm);document.querySelector('.app').classList.toggle('bm-on',show.bm);$('bmattr').style.display=show.bm?'block':'none';
-  const c=$('bm');c.style.opacity=BM.op/100;
-  if(!show.bm){c.style.display='none';return}
-  c.style.display='block';bmDirty(0);
-}
-function bmLoadLib(){
-  if(BM.lib)return BM.lib;
-  BM.lib=new Promise((ok,no)=>{
-    const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css';document.head.appendChild(l);
-    const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js';s.onload=()=>ok(window.maplibregl);s.onerror=no;document.head.appendChild(s);
-  });
-  return BM.lib;
-}
-function bmFail(){show.bm=false;document.querySelector('#layers [data-k=bm]').setAttribute('aria-pressed',false);bmApply();bmSave();
-  bmMsg('今图加载失败：请在 16kingdomsmap.com 上打开，或检查网络')}
-async function bmEnsure(){
-  if(BM.map)return BM.map;
-  const lib=await bmLoadLib();
-  const d=document.createElement('div');d.id='bmsrc';document.body.appendChild(d);
-  BM.map=new lib.Map({container:d,style:'https://tiles.openfreemap.org/styles/liberty',center:[110,33],zoom:3,interactive:false,attributionControl:false,preserveDrawingBuffer:true,fadeDuration:0,pixelRatio:Math.min(devicePixelRatio||1,2)});
-  await new Promise((ok,no)=>{const to=setTimeout(()=>no(new Error('timeout')),12000);BM.map.once('load',()=>{clearTimeout(to);ok()});BM.map.on('error',e=>{if(!BM.map.loaded()){clearTimeout(to);no(e.error||e)}})});
-  return BM.map;
-}
-function bmDirty(ms=250){if(!show.bm)return;clearTimeout(BM.t);BM.t=setTimeout(bmRender,ms)}
-function bmMove(){
-  if(!show.bm||!BM.T0)return;
-  const k=T.k/BM.T0.k,x=T.x-BM.T0.x*k,y=T.y-BM.T0.y*k;
-  $('bm').style.transform=`matrix(${k},0,0,${k},${x},${y})`;bmDirty();
-}
-const bmLL=(px,py)=>proj.invert(T.invert([px,py]));
-async function bmRender(){
-  if(!show.bm)return;if(BM.busy){BM.again=true;return}BM.busy=true;
-  try{
-    const map=await bmEnsure();if(!show.bm)return;
-    const Tr=T,w=W,h=H,dpr=Math.min(devicePixelRatio||1,2);
-    // visible area in lon/lat (sample the frame edges and interior)
-    let x0=180,x1=-180,y0=85,y1=-85;
-    for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){const q=bmLL(w*i/8,h*j/8);if(!q||!isFinite(q[0])||!isFinite(q[1]))continue;x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
-    y0=Math.max(y0,-84);y1=Math.min(y1,84);
-    const d=map.getContainer();const sw=Math.round(Math.min(2048,Math.max(w,h)*1.25));d.style.width=sw+'px';d.style.height=sw+'px';map.resize();
-    map.fitBounds([[x0,y0],[x1,y1]],{padding:0,animate:false});
-    await new Promise(ok=>{let done=false;const f=()=>{if(!done){done=true;ok()}};map.once('idle',f);setTimeout(f,10000)});
-    if(!show.bm)return;
-    const src=map.getCanvas(),sr=src.width/sw;
-    const c=$('bm');c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
-    const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
-    const nx=28,ny=20,V=[];
-    for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const sx=w*i/nx,sy=h*j/ny,q=bmLL(sx,sy);let p=null;if(q&&isFinite(q[0])){const m=map.project([q[0],Math.max(-84,Math.min(84,q[1]))]);p=[m.x*sr,m.y*sr]}V.push({d:[sx*dpr,sy*dpr],s:p})}
-    const tri=(a,b,e)=>{if(!a.s||!b.s||!e.s)return;
-      const [x0,y0]=a.s,[x1,y1]=b.s,[x2,y2]=e.s,[u0,v0]=a.d,[u1,v1]=b.d,[u2,v2]=e.d;
-      const den=x0*(y1-y2)+x1*(y2-y0)+x2*(y0-y1);if(!den)return;
-      const A=(u0*(y1-y2)+u1*(y2-y0)+u2*(y0-y1))/den,C=(u0*(x2-x1)+u1*(x0-x2)+u2*(x1-x0))/den,E=(u0*(x1*y2-x2*y1)+u1*(x2*y0-x0*y2)+u2*(x0*y1-x1*y0))/den;
-      const B=(v0*(y1-y2)+v1*(y2-y0)+v2*(y0-y1))/den,D=(v0*(x2-x1)+v1*(x0-x2)+v2*(x1-x0))/den,F=(v0*(x1*y2-x2*y1)+v1*(x2*y0-x0*y2)+v2*(x0*y1-x1*y0))/den;
-      const cx=(u0+u1+u2)/3,cy=(v0+v1+v2)/3,ex=p=>[p[0]+(p[0]-cx)*.02+Math.sign(p[0]-cx)*.6,p[1]+(p[1]-cy)*.02+Math.sign(p[1]-cy)*.6];
-      const P=[a.d,b.d,e.d].map(ex);
-      g.save();g.beginPath();g.moveTo(P[0][0],P[0][1]);g.lineTo(P[1][0],P[1][1]);g.lineTo(P[2][0],P[2][1]);g.closePath();g.clip();
-      g.setTransform(A,B,C,D,E,F);g.drawImage(src,0,0);g.restore();g.setTransform(1,0,0,1,0,0)};
-    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=V[j*(nx+1)+i],b=V[j*(nx+1)+i+1],e=V[(j+1)*(nx+1)+i],f=V[(j+1)*(nx+1)+i+1];tri(a,b,e);tri(b,f,e)}
-    BM.T0=Tr;bmMove();
-  }catch(err){console.warn('basemap',err);bmFail()}
-  finally{BM.busy=false;if(BM.again){BM.again=false;bmDirty(0)}}
-}
-
 try{const f=JSON.parse(localStorage.getItem('sl16-fx')||'{}');['mist','gold'].forEach(k=>{if(typeof f[k]==='boolean'){show[k]=f[k];document.querySelector(`#layers [data-k=${k}]`).setAttribute('aria-pressed',f[k])}})}catch(e){}
 $('reset').onclick=()=>svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity);
 $('zin').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.6);
