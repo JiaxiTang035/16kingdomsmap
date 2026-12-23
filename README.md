@@ -7,10 +7,11 @@
 
 ## 数据
 - `data/polities.json`：政权（起止年、都城及迁都年份、颜色、是否属十六国、年号 `nianhao`）、周边势力标注。
-- `data/regions.json`：66 个地理区块。`seeds` 是代表点，页面据此生成 Voronoi 区块并裁到陆地；`tl` 是归属时间线 `[起始年, 政权id|null]`，每年取年底状况；可带第三项 `"臣属"`，表示只是归附、未设郡县（如 382–396 年的西域），地图上与直辖地同色。
+- `data/regions.json`：68 个地理区块。`seeds` 是代表点，页面据此生成 Voronoi 区块并裁到陆地；`tl` 是归属时间线 `[起始年, 政权id|null]`，每年取年底状况；可带第三项 `"臣属"`，表示只是归附、未设郡县（如 382–396 年的西域），地图上与直辖地同色。
 - `data/events.json`：逐年大事。`t` 标题，`d` 说明，`r` 是这件事引起归属变化的区块 id，右侧面板据此写出“哪块地从谁到谁”。改 `tl` 的年份时这里要一起改。
-- `data/zhou.json`：州名表；州界由郡治点和 `shape` 里的辅助点推算（西晋末建置为基准，走向参照《简明中国历史地图集》），仍是示意。
-- `data/cities.json`：重要城市古今对照与显示级别。
+- `data/zhou_own.json`：每块地每年属于哪个政权的哪个州。`names` 写成 `政权id|州名`；`cells` 与 `regions.json` 全部 `seeds` 依次对应，每格 `[起始年,序号,…]`，`-1` 表示没有设州或不知道；`seat` 是州治。据《晋书·地理志》《宋书·州郡志》《魏书·地形志》《资治通鉴》，对照《简明中国历史地图集》327、382、395、409 年图；辖郡不全的按州治推定。
+- `data/zhou.json`：西晋末的州名表，`zhou_own.json` 缺失时用它。
+- `data/cities.json`：重要城市古今对照与显示级别。级别 3 的地点只在当都城的年份显示。
 - `data/jun.json`：西晋太康前后 173 个郡国。郡名、郡治据维基百科《晋朝行政区划》；`modern` 是出处条目原文所写的今地，`source` 为出处链接；坐标取自维基数据中该现代地名的坐标（县级驻地或市中心，不是古城址实测位置）。`status`：`ok` 出处直接写明，`weak` 只给范围或间接对应，`pending` 未查到可靠出处（不上图），`nocoord` 今地已知但无坐标。只标郡治，不画郡界。
 - `research/`：查证脚本与中间结果（从中文维基批量读取条目原文、摘出含“今”的句子），便于复核。
 - `data/land.geojson`：Natural Earth 1:50m 陆地轮廓（公共领域）。
@@ -27,7 +28,7 @@
 `geo/` 里是由数据生成的经纬度 GeoJSON（WGS84，RFC 7946），可以直接叠在 OpenFreeMap 等底图上：
 
 - `geo/territories.geojson`：疆域。每个要素是一个政权在一段年份里的疆域，属性 `polity`、`name`、`color`、`sixteen`、`from`、`to`、`vassal`（是否仅为臣属）。
-- `geo/zhou.geojson`：西晋末州界（多边形，属性 `zhou`、`name`）。
+- `geo/zhou.geojson`：逐年州界（多边形，属性 `polity`、`name`、`seat`、`from`、`to`；按年份筛选同 territories）。
 - `geo/jun_seats.geojson`：郡治点（属性含今地与出处）。没有可靠的郡界资料，所以不提供郡界。
 - `geo/cities.geojson`：城市点，属性 `name`（古名）、`modern`（今地）、`rank`、`capital_of`（`[{polity, from, to}]`）。
 
@@ -39,7 +40,7 @@ map.addLayer({ id: 'sl16-fill', type: 'fill', source: 'sl16', filter: yf(383),
 map.addLayer({ id: 'sl16-line', type: 'line', source: 'sl16', filter: yf(383),
   paint: { 'line-color': '#3d2b20', 'line-width': 1.4 } });
 map.addSource('zhou', { type: 'geojson', data: 'geo/zhou.geojson' });
-map.addLayer({ id: 'zhou-line', type: 'line', source: 'zhou',
+map.addLayer({ id: 'zhou-line', type: 'line', source: 'zhou', filter: yf(383),
   paint: { 'line-color': '#1f3b35', 'line-width': 1, 'line-dasharray': [3, 2] } });
 // 切换年份
 function setYear(y) { map.setFilter('sl16-fill', yf(y)); map.setFilter('sl16-line', yf(y)); }
@@ -50,10 +51,10 @@ function setYear(y) { map.setFilter('sl16-fill', yf(y)); map.setFilter('sl16-lin
     npm i d3-delaunay d3-geo polygon-clipping
     node tools/export-geojson.mjs .
 
-山名、水名写在 `index.html` 的 `MOUNT`、`WATER` 里，水名用当时的叫法（如濡水即今滦河、西汉水即今嘉陵江、郁水即今西江），由“山川名”按钮单独开关。州界与国界走向相近的地方只画国界。
+山名、水名写在 `index.html` 的 `MOUNT`、`WATER` 里，水名用当时的叫法（如濡水即今滦河、西汉水即今嘉陵江、郁水即今西江），由“山川名”按钮单独开关。
 
 湖泊在 `data/rivers.json` 的 `lakes` 里，名字在 `index.html` 的 `LAKE`。滇池、洱海与湟水、弱水、洮水、泗水、滹沱水、洛水的形状来自 OpenStreetMap（© OpenStreetMap contributors，ODbL），其余来自 Natural Earth；虚线圈为已消失或大变的湖泽，只示意位置。
 
 `data/events.json` 里的 `b` 是点大事件时在地图上闪动的地点：`[地名, 经度, 纬度, 类别]`，类别 1 为水边（蓝）、2 为山（金）、不写为城市等（红）。位置为今地近似；参合陂有争议，标在岱海一带。
 
-`data/border.json`：国界、州界的弯曲走向，按公开高程数据和河流推算（沿山脊、河流），替代原来的直线，仍是示意；没有这个文件时边界退回直线。改动 `regions.json` 的 `seeds` 或 `zhou.json` 的 `shape` 后需要重算。
+`data/border.json`：国界、州界的弯曲走向，按公开高程数据和河流推算（沿山脊、河流），替代原来的直线，仍是示意；没有这个文件时边界退回直线。改动 `regions.json` 的 `seeds` 后需要重算。

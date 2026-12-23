@@ -25,21 +25,26 @@ for(const p of P)for(const rel of ['','臣属']){const key=p.id+(rel?'|'+rel:'')
 }
 fs.mkdirSync(path.join(dir,'geo'),{recursive:true});
 fs.writeFileSync(path.join(dir,'geo/territories.geojson'),JSON.stringify({type:'FeatureCollection',features:feats}));
-// zhou (provinces): Voronoi of commandery seats plus the helper points in zhou.json, clipped to land
+// zhou (provinces): same cells as the territories, province of every cell and year from zhou_own.json
 const J=rd('jun.json').jun.filter(j=>j.lon!=null&&j.status!=='pending');
-const outer=R.filter(r=>r.id.startsWith('x_')).flatMap(r=>r.seeds);
-const Z=rd('zhou.json').zhou,ZS=rd('zhou.json').shape||[];
-const jz=J.map(j=>j.zhou).concat(ZS.map(s=>s[2]));
-const jp=J.map(j=>proj([j.lon,j.lat])).concat(ZS.map(s=>proj(s)),outer.map(s=>proj(s)));
-const jv=Delaunay.from(jp).voronoi([-3000,-3000,3000,3000]);
-const jcells=jz.map((z,i)=>z==='-'?[]:pc.intersection([[inv(jv.cellPolygon(i))]],landClip));
+const ZO=rd('zhou_own.json');
+const zat=(c,y)=>{let n=-1;for(let m=0;m<c.length&&c[m]<=y;m+=2)n=c[m+1];return n};
 fs.writeFileSync(path.join(dir,'geo/jun_seats.geojson'),JSON.stringify({type:'FeatureCollection',features:J.map(j=>({type:'Feature',properties:{id:j.id,name:j.name,seat:j.seat,zhou:j.zhou,modern:j.modern,status:j.status,source:j.source,coord_from:j.coord_from},geometry:{type:'Point',coordinates:[j.lon,j.lat]}}))}));
-const zf=[];
-for(const z of Z){const ids=jz.map((q,i)=>q===z.id?i:-1).filter(i=>i>=0);if(!ids.length)continue;const g=pc.union(...ids.map(i=>jcells[i]).filter(c=>c.length));
-  zf.push({type:'Feature',properties:{zhou:z.id,name:z.name},geometry:{type:'MultiPolygon',coordinates:round(g)}})}
+const zf=[],cut=new Map();
+ZO.names.forEach((k,n)=>{const [polity,name]=k.split('|');let prev='',from=Y0;
+  for(let y=Y0;y<=Y1+1;y++){const s=y>Y1?'end':ZO.cells.map((c,i)=>zat(c,y)===n?i:-1).filter(i=>i>=0).join(',');if(s===prev)continue;
+    if(prev){if(!cut.has(prev))cut.set(prev,round(pc.union(...prev.split(',').map(i=>cells[i]).filter(c=>c.length))));
+      zf.push({type:'Feature',properties:{polity,name,seat:((ZO.seat[k]||[]).filter(t=>t[0]<=from).pop()||[])[1]||'',from,to:y-1},geometry:{type:'MultiPolygon',coordinates:cut.get(prev)}})}
+    prev=s;from=y}});
 fs.writeFileSync(path.join(dir,'geo/zhou.geojson'),JSON.stringify({type:'FeatureCollection',features:zf}));
 // cities + capitals
-const C=rd('cities.json').cities;const caps={};for(const p of P)p.capitals.forEach(([y,n],k)=>{const end=k+1<p.capitals.length?p.capitals[k+1][0]-1:p.end;(caps[n.replace(/（.*/,'')]??=[]).push({polity:p.id,from:Math.max(y,p.start),to:end})});
+const C=rd('cities.json').cities;const caps={};
+// capital only while the polity still holds the place at year end
+const D0=Delaunay.from(pts);
+for(const p of P){let last=null;for(let y=Math.max(Y0,p.ctrl||p.start);y<=Math.min(Y1,p.end);y++){let c=null;for(const k of p.capitals)if(k[0]<=y)c=k;
+  const n=c&&c[1]&&(own(R[reg[D0.find(...proj([c[2],c[3]]))]],y)||'').split('|')[0]===p.id?c[1].replace(/（.*/,''):null;
+  if(n&&last&&last.n===n&&last.o.to===y-1){last.o.to=y;continue}
+  if(n){const o={polity:p.id,from:y,to:y};(caps[n]??=[]).push(o);last={n,o}}}}
 fs.writeFileSync(path.join(dir,'geo/cities.geojson'),JSON.stringify({type:'FeatureCollection',features:C.map(([n,m,x,y,r])=>({type:'Feature',properties:{name:n,modern:m,rank:r,capital_of:caps[n]||[]},geometry:{type:'Point',coordinates:[x,y]}}))}));
 for(const f of ['territories','zhou','jun_seats','cities'])console.log(f,(fs.statSync(path.join(dir,`geo/${f}.geojson`)).size/1024).toFixed(0)+'KB');
 console.log('territory features',feats.length);
