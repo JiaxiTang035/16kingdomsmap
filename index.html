@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>十六国逐年地图</title>
 <meta name="claude:search" content="五胡十六国时期（304–439）逐年交互历史地图，深黛色底、低饱和矿物色疆域、细线边界与朱砂点缀的博物馆式界面。拖动年表或播放，查看各政权疆域、国号、都城、西晋州郡界与古今地名，可缩放。疆域为示意，数据为开放 JSON。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;500;700&family=Noto+Sans+SC:wght@300;400;500&display=swap">
+<style>@font-face{font-family:"Noto Serif SC";src:url(lib/serif.woff2) format("woff2");font-weight:200 700;font-display:swap}@font-face{font-family:"Noto Sans SC";src:url(lib/sans.woff2) format("woff2");font-weight:300 500;font-display:swap}</style>
 <style>
 :root{color-scheme:dark;--bg:#0a0b0a;--sea:#070807;--paper:#141715;--gold:#c9a35c;--zhu:#c4492d;--gold2:#e9d5a6;--ink:#ece6da;--mute:#9a978e;--faint:rgba(236,230,218,.14);--serif:"Noto Serif SC","Songti SC",serif;--sans:"Noto Sans SC",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -152,11 +151,11 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .ticks span{position:absolute;transform:translateX(-50%)}
 .panel.drag{transition:none}
 .panel.panel{z-index:3}
-.app:has(.dock.tall) .panel{background:rgba(13,17,16,.98)}
+.app:has(#grip.on) :is(.panel,.pgrip){transition:none}
 .grip.pgrip{top:auto;left:auto;right:129px;margin:0;z-index:4;bottom:var(--pb,calc(var(--dockb,240px) + 16px));transition:bottom .45s ease}.pgrip.on{transition:none}
 .grip.pgrip::after{top:7px}
 @media(max-width:900px){
- .grip.pgrip{display:none}.app:has(.dock.tall) .panel{background:none}
+ .grip.pgrip{display:none}
  .app{height:auto;min-height:0;overflow:visible;display:flex;flex-direction:column}
  #box{order:0}.dock{order:1;border-top:0}.panel{order:2}
  #box{position:relative;height:calc(54svh - min(0px,var(--ghd,0px)));min-height:calc(380px - min(0px,var(--ghd,0px)))}
@@ -226,7 +225,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 </div>
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="lib/d3.min.js"></script>
 <script>
 {
 const Y0=304,Y1=439;
@@ -598,11 +597,11 @@ try{const f=JSON.parse(localStorage.getItem('sl16-fx')||'{}');['mist','gold'].fo
 $('reset').onclick=()=>svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity);
 $('zin').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.6);
 $('zout').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1/1.6);
-// 右侧面板的底边：不跟时间轴的高度走；拖底边的把手可以自己定高度，双击恢复
-new ResizeObserver(()=>document.documentElement.style.setProperty('--dockb',$('dock').offsetHeight-$('gantt').offsetHeight+GH0()+'px')).observe($('dock'));
+// 右侧面板的底边跟着时间轴走，不会叠上去；拖底边的把手可以再收短，双击恢复
+new ResizeObserver(()=>document.documentElement.style.setProperty('--dockb',$('dock').offsetHeight+'px')).observe($('dock'));
 {const g=$('pgrip'),pn=$('panel');let y0=0,h0=0,drag=false;
   const set=(v,save=true)=>{const r=document.documentElement.style;
-    if(v==null)r.removeProperty('--pb');else{v=Math.max(230,Math.round(v));if(save)v=Math.min(v,$('box').offsetHeight-100);r.setProperty('--pb',`max(16px,calc(100% - ${84+v}px))`)}
+    if(v==null)r.removeProperty('--pb');else{v=Math.max(230,Math.round(v));if(save&&v>=$('box').offsetHeight-$('dock').offsetHeight-100)return set(null);r.setProperty('--pb',`max(calc(var(--dockb,240px) + 16px),calc(100% - ${84+v}px))`)}
     szBtn();
     if(save)try{v==null?localStorage.removeItem('sl16-ph'):localStorage.setItem('sl16-ph',v)}catch(e){}};
   try{const v=+localStorage.getItem('sl16-ph');if(v>=230)set(v,false)}catch(e){}
