@@ -29,9 +29,17 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .coast{fill:none;stroke:rgba(236,230,218,.2);stroke-width:1;vector-effect:non-scaling-stroke}
 #base path{vector-effect:non-scaling-stroke}
 .riv{fill:none;stroke:rgba(150,178,190,.45);stroke-width:1;stroke-linecap:round}
+.lk{fill:rgba(140,176,192,.32);stroke:rgba(160,192,206,.6);stroke-width:.7}.lk.old{fill:rgba(140,176,192,.14);stroke-dasharray:2 2}
 .pb{fill:none;stroke:rgba(236,230,218,.85);stroke-width:1.1;stroke-linejoin:round}
-.zb{fill:none;stroke:rgba(240,234,220,.72);stroke-width:1.15;stroke-dasharray:7 3.5;stroke-linecap:round}
-@media(max-width:600px){.zb{stroke-width:.8;stroke:rgba(240,234,220,.6);stroke-dasharray:4 2.5}}
+.zb{fill:none;stroke:rgba(240,234,220,.4);stroke-width:1;stroke-dasharray:7 3.5;stroke-linecap:round}
+@media(max-width:600px){.zb{stroke-width:.8;stroke:rgba(240,234,220,.36);stroke-dasharray:4 2.5}}
+.rlf{display:flex;align-items:center}
+.rlf input{-webkit-appearance:none;appearance:none;width:84px;height:44px;margin:0 8px 0 0;background:none;cursor:pointer;opacity:1;transition:opacity .3s}
+.rlf input::-webkit-slider-runnable-track{height:1px;background:rgba(236,230,218,.4)}
+.rlf input::-moz-range-track{height:1px;background:rgba(236,230,218,.4)}
+.rlf input::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;margin-top:-5px;border-radius:50%;border:0;background:var(--ink)}
+.rlf input::-moz-range-thumb{width:11px;height:11px;border-radius:50%;border:0;background:var(--ink)}
+.rlf button[aria-pressed=false]+input{opacity:.35}
 .grat{fill:none;stroke:rgba(236,230,218,.05)}
 .hit{fill:transparent}
 #hlg{pointer-events:none}
@@ -39,13 +47,15 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 #hlg text{font:500 14px var(--serif);letter-spacing:.1em;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:rgba(15,19,18,.6);stroke-width:3px}
 #hlg{animation:hli 2.6s ease-in-out infinite}@keyframes hli{0%,100%{opacity:1}50%{opacity:.12}}
 #hlg .pin{fill:var(--ink);stroke:rgba(15,19,18,.7);stroke-width:1.5}
+#hlg .e0{fill:#e07a5f}#hlg .e1{fill:#8fc1d6}#hlg .e2{fill:#dcb866}
 
 @media(prefers-reduced-motion:reduce){#hlg{animation:none}}
 .dim .cell:not(.on):not(.none){fill-opacity:.13;stroke-opacity:.13}
 #ov text{pointer-events:none}
 .pl-lbl{font-family:var(--serif);font-weight:500;fill:var(--ink);text-anchor:middle;letter-spacing:.35em;paint-order:stroke;stroke:rgba(15,19,18,.55);stroke-width:3px}
 .zh-lbl{font-family:var(--serif);font-weight:300;font-size:11px;fill:rgba(236,230,218,.55);text-anchor:middle;letter-spacing:.6em}
-.mt-lbl{font-family:var(--serif);font-size:11px;fill:rgba(236,230,218,.35);text-anchor:middle;letter-spacing:.5em}
+.nm-lbl{font-family:var(--serif);font-size:12px;font-weight:500;text-anchor:middle;paint-order:stroke;stroke:rgba(15,19,18,.55);stroke-width:2.5px}
+.nm-lbl.m{fill:#a89468;letter-spacing:.3em}.nm-lbl.w,.nm-lbl.l{fill:#7d97a2;letter-spacing:.12em;font-size:11px}
 .pe-lbl{font-family:var(--serif);font-size:11px;fill:rgba(236,230,218,.4);text-anchor:middle;letter-spacing:.4em}
 .ct text{font-family:var(--serif);font-size:12px;fill:rgba(236,230,218,.78);paint-order:stroke;stroke:rgba(15,19,18,.7);stroke-width:3px}
 .ct circle{fill:var(--bg);stroke:rgba(236,230,218,.8);stroke-width:1;cursor:pointer}
@@ -82,6 +92,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .ev li b{font:500 13px var(--serif);color:var(--ink);letter-spacing:.08em}
 .ev .q{color:var(--mute)}
 #chg li[data-at]{transition:color .2s}#chg li.at{color:#fff}
+#ev li[data-at]{cursor:pointer}#ev li b,#ev li p{transition:color .2s}#ev li.at b,#ev li.at p{color:#fff}
 #ev li b{display:block;font-size:15px;margin-bottom:4px}
 #ev li p{margin:0;line-height:1.75}
 .note{margin-top:26px;border-top:1px solid var(--faint);padding-top:12px;font-size:11px;color:var(--mute);letter-spacing:.08em}
@@ -164,11 +175,11 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
  .yrow{display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:14px;row-gap:6px;padding-bottom:14px;margin-bottom:14px}
  #yr{font-size:52px;grid-row:1;grid-column:1}.btns{grid-row:1;grid-column:2;justify-self:end;align-self:center;margin:0 -10px 0 0;padding:0}.yrow>:not(#yr):not(.btns){grid-column:1/-1}
  :root{--gd:100px}
- .brand{left:20px;top:20px}.brand h1{letter-spacing:.35em}
- .layers{top:76px;left:12px;right:auto}
+ .brand{left:20px;top:16px}.brand h1{letter-spacing:.35em}
+ .layers{top:66px;left:12px;right:auto}
  .layers button{padding:0 8px;letter-spacing:.15em}.zoom{left:auto;right:6px;top:31svh}
 }
-@media(max-width:600px){:root{--gd:84px}}
+@media(max-width:600px){:root{--gd:84px}.rlf{position:absolute;left:0;top:40px;white-space:nowrap}.rlf input{margin:0 12px 0 4px}}
 </style>
 <div class="app">
   <div id="box">
@@ -186,7 +197,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
     <button data-k="terr" aria-pressed="true">疆域</button>
     <button data-k="zhou" aria-pressed="true">州界</button>
     <button data-k="city" aria-pressed="true">城市</button>
-    <button data-k="jun" aria-pressed="false">郡</button><span class="sep"></span>
+    <button data-k="jun" aria-pressed="false">郡</button>
+    <span class="rlf"><button data-k="rlf" aria-pressed="true">山川</button><input id="rlfo" type="range" min="5" max="100" step="1" value="60" aria-label="山川底图的透明度"><button data-k="nm" aria-pressed="true">山川名</button></span><span class="sep"></span>
     <button data-k="mist" aria-pressed="true">云雾</button>
     <button data-k="gold" aria-pressed="true">金箔</button>
   </nav>
@@ -210,7 +222,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
     <h2>大事件</h2>
     <ul class="ev" id="ev"></ul>
     <details class="note"><summary>疆域为示意 · 关于数据</summary>
-      <p>疆域按约 60 个地理区块、依史载易手年份标出，边界为示意，每年取年底状况；归附而未设郡县的地方（如吕光西征后的西域）与直辖地同色，悬停时注明“臣属”。郡只标郡治，不画郡界，因为没有可靠的郡界资料；共 173 个郡国，已标 170 个，陈留国、清河国、济南郡待考。州界按西晋末的建置推算，走向参照《简明中国历史地图集》，仍是示意。政权、国号、都城依公开资料；陆地轮廓来自 Natural Earth；黄河取东汉以后故道。数据文件见 data/ 目录。</p>
+      <p>疆域按约 60 个地理区块、依史载易手年份标出，边界为示意，每年取年底状况；归附而未设郡县的地方（如吕光西征后的西域）与直辖地同色，悬停时注明“臣属”。郡只标郡治，不画郡界，因为没有可靠的郡界资料；共 173 个郡国，已标 170 个，陈留国、清河国、济南郡待考。国界和州界的具体走向史书没有记载，这里让它们顺着山脊和河流走，只是示意。州界画的是西晋末的样子，304 到 439 年不变，走向参照《简明中国历史地图集》，仍是示意。各国后来自己设的州只知道治所，管到哪里不清楚，所以写在大事件里，没有画界。点一下大事件，发生的地方会在地图上闪动：蓝色是水边，金色是山，红色是城市。野战的位置多是大概；参合陂在哪里有争议，这里标在岱海一带。政权、国号、都城依公开资料；陆地轮廓与河流走向来自 Natural Earth，山形据 AWS Terrain Tiles 公开高程数据（SRTM、GMTED2010、ETOPO1）绘制，都是今天的地形；黄河取东汉以后故道。湖名、水名参照《水经注》和《资治通鉴》；湖泊是今天的形状，虚线圈的（巨野泽、居延泽、猪野泽、圃田泽、芍陂）已消失或大变，只示意位置；泗水下游与淝水为示意；部分河湖 © OpenStreetMap contributors（ODbL）。数据文件见 data/ 目录。</p>
     </details>
   </aside>
   <div class="grip pgrip" id="pgrip" role="separator" aria-orientation="horizontal" aria-label="拖动调整面板高度，双击恢复" tabindex="0"></div>
@@ -239,13 +251,17 @@ const RIVERS=[
  [[111.9,25.6],[112.6,26.9],[112.9,28.2],[112.9,29.0]],
  [[114.6,25.6],[115.0,27.0],[115.8,28.7],[116.1,29.2]]
 ];
-const MOUNT=[["秦　岭",107.8,33.75],["太行山",113.6,37.0],["祁连山",99.2,38.4],["阴　山",110.0,41.4],["燕　山",117.8,40.7],["大别山",115.6,31.3],["南　岭",112.8,25.0]];
+const RLF=[[65.83982,47.38843],[133.85217,10.41094]];
+// 山名、水名：[名字, 级别, 可放的位置（依次试，和别的字重叠就换下一处）]；水名用当时的叫法
+const MOUNT=[["秦　岭",1,[[107.8,33.75],[109.2,33.75],[106.6,34]]],["太行山",1,[[113.6,37],[113.7,36.2],[114,38.2]]],["祁连山",1,[[99.2,38.4],[98,39],[100.6,37.9]]],["阴　山",1,[[110,41.4],[108.5,41.2],[111.5,41.1]]],["燕　山",1,[[117.8,40.7],[118.6,40.5]]],["大别山",1,[[115.6,31.3],[115.1,31.5]]],["南　岭",1,[[112.8,25],[111.2,25.2],[114.2,24.9]]],["天　山",1,[[86,42.6],[84,42.3],[88.5,43.3]]],["昆仑山",1,[[84,36.2],[88,36.3],[80.5,36]]],["陇　山",2,[[106.4,35.2],[106.3,35.7]]],["贺兰山",2,[[105.9,38.8],[105.9,38.4]]],["吕梁山",2,[[111.3,37.6],[111.2,37]]],["大巴山",2,[[108.6,32.1],[107.6,32.4]]],["巫　山",3,[[109.9,31.1],[110.1,30.7]]],["泰　山",2,[[117.1,36.25]]],["嵩　山",3,[[113,34.5]]],["华　山",3,[[110.08,34.48]]],["恒　山",3,[[113.7,39.65]]],["武陵山",2,[[109,28.6],[109.6,29]]],["雪峰山",3,[[110.5,27.3]]],["武夷山",2,[[117.6,27.7],[116.9,26.8]]],["邛崃山",2,[[102.8,30.9],[102.9,30.4]]],["伏牛山",3,[[111.9,33.7]]],["岷　山",1,[[103.6,33.1],[103.4,32.6]]],["积石山",2,[[99.8,34.7],[101,34.3]]],["八公山",2,[[116.85,32.72]]],["庐　山",2,[[115.95,29.5]]],["衡　山",2,[[112.65,27.25]]],["会稽山",2,[[120.7,29.85]]],["碣石山",2,[[119.1,39.8]]],["崤　山",3,[[111.3,34.6],[111.2,34.4]]],["五将山",3,[[107.75,34.6]]],["句注山",3,[[112.85,39.2]]],["白登山",3,[[113.45,40.2]]],["鸟鼠山",3,[[104.1,35.05]]],["嶓冢山",3,[[105.7,34.2]]],["王屋山",3,[[112.2,35.2]]],["熊耳山",3,[[111.3,34.05]]],["九疑山",3,[[112,25.35]]]];
+const WATER=[["黄河",1,[[110.5,37.3],[104.4,37.1],[107.4,40.5],[115.2,35.9],[101.3,36.1]]],["长江",1,[[108.3,30.6],[111.4,30.6],[107,29.8],[116.6,30.2],[105.9,29]]],["渭水",2,[[107.1,34.4],[106.2,34.5],[108.2,34.2],[109.4,34.5]]],["泾水",3,[[107.9,35.3],[107.5,35.4],[108.2,35]]],["汾水",2,[[111.7,36.5],[112,37.1],[111.4,35.9]]],["淮水",1,[[114.6,32.3],[115.6,32.4],[117.2,32.8]]],["汉水",1,[[108.3,32.9],[110.6,32.7],[112.5,31.3],[107.3,33.1]]],["西汉水",2,[[106,31.6],[105.7,32.3],[106.3,31]]],["岷江",2,[[103.5,31],[103.8,31.8]]],["湘水",1,[[112.6,26.8],[113,27.4],[112,26.5]]],["沅水",2,[[110.1,27.3],[110.1,28.1],[109.4,26.9]]],["赣水",1,[[114.9,26.8],[115.1,27.5],[114.9,26.1]]],["郁水",1,[[109.6,22.9],[108,22.8],[110.6,23.5]]],["延江水",3,[[108.2,28.3],[108,27.7],[107.5,27.4]]],["泸水",2,[[101.5,26.6],[102.4,26.3],[100.3,27.8]]],["若水",2,[[101.1,29.2],[100.4,30.5],[101.7,28.4]]],["沫水",3,[[102,30.8],[102,31.7],[102.2,29.7]]],["濡水",2,[[118,40.9],[117.5,41],[118.6,40.1]]],["桑干水",2,[[114,40],[113.6,39.9],[114.6,40.2]]],["辽水",1,[[123.1,42.1],[122.7,41.7],[122.4,41.1]]],["漳水",2,[[114.2,36.3],[114.7,36.2],[113.7,36.4]]],["沁水",3,[[112.5,35.5],[112.4,35.8]]],["颍水",2,[[114.4,33.7],[114,33.6],[115.3,33.3]]],["沂水",3,[[118.6,35.2],[118.8,35.5]]],["丹水",3,[[110.7,33.4],[110.4,33.6]]],["洛水",2,[[111.6,34.37],[112.2,34.5],[110.6,34.1]]],["洮水",2,[[103.8,34.75],[102.6,34.6]]],["湟水",2,[[102.4,36.45],[101.6,36.65]]],["弱水",1,[[100.1,40],[100.4,41],[99.6,39.4]]],["泗水",2,[[117.0,34.65],[118.1,34.0]]],["淝水",2,[[116.85,32.2],[116.72,31.95]]],["滹沱水",2,[[113.4,38.4],[114.4,38.1],[112.9,38.9]]],["浙江",2,[[119.6,29.75],[120,30.05]]]];
+const LAKE=[["青海",1,[[100.2,36.9]]],["洞庭湖",1,[[112.75,29.1],[112.4,28.7]]],["彭蠡泽",1,[[116.3,29.15],[116.5,28.8]]],["太湖",1,[[120.2,31.2]]],["蒲昌海",1,[[90.3,40.45]]],["居延泽",1,[[101.7,42]]],["巨野泽",2,[[116.1,35.55]]],["巢湖",2,[[117.5,31.58]]],["滇池",2,[[102.7,24.85],[102.7,24.6]]],["猪野泽",2,[[103.7,39.05]]],["圃田泽",3,[[113.95,34.75]]],["芍陂",3,[[116.68,32.28]]],["叶榆泽",3,[[100.2,25.8]]],["敦薨浦",3,[[87,42]]]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let EV={},P,PER,R,Z,C,LAND,PM,ZM,J=[],jpts=[],jedges=[],jLab=[];
 let W,H,pts=[],ptReg=[],ptZ=[],vor,edges=[],cellD=[],zhLab=[],ZS=[];
 const anchors=new Map();
-let year=383,show={terr:true,zhou:true,city:true,jun:false,mist:true,gold:true},focus=null,T=d3.zoomIdentity,timer=null;
+let year=383,show={terr:true,zhou:true,city:true,jun:false,mist:true,gold:true,rlf:true,nm:true},rlfo=60,RIV=null,LKS=[],focus=null,T=d3.zoomIdentity,timer=null;
 const svg=d3.select('#map');
 const proj=d3.geoConicConformal().parallels([25,45]).rotate([-107,0]);
 const gp=d3.geoPath(proj);
@@ -265,18 +281,20 @@ function layout(){
   svg.attr('viewBox',`0 0 ${W} ${H}`);
   const wide=W>900,pad=W<600?8:30;
   const dockBase=$('dock').offsetHeight-$('lanes').offsetHeight-$('gantt').offsetHeight+Math.min(GH0(),$('gantt').offsetHeight);
-  proj.fitExtent(wide?[[90,80],[W-390,H-dockBase-16]]:[[pad,W<600?118:pad+40],[W-pad,H-pad]],{type:'MultiPoint',coordinates:(([x0,y0,x1,y1])=>{const c=[];for(let i=0;i<=10;i++){const x=x0+(x1-x0)*i/10;c.push([x,y0],[x,y1])}return c})(W<600?[96,21,123,43]:[84,20,125,45])});
+  proj.fitExtent(wide?[[90,80],[W-390,H-dockBase-16]]:[[pad,W<600?150:pad+70],[W-pad,H-pad]],{type:'MultiPoint',coordinates:(([x0,y0,x1,y1])=>{const c=[];for(let i=0;i<=10;i++){const x=x0+(x1-x0)*i/10;c.push([x,y0],[x,y1])}return c})(W<600?[96,21,123,43]:[84,20,125,45])});
   pts=[];ptReg=[];ptZ=[];
   R.forEach((r,ri)=>r.seeds.forEach((s,k)=>{pts.push(proj(s));ptReg.push(ri);ptZ.push(r.zhou[k])}));
   vor=d3.Delaunay.from(pts).voronoi([-W,-H,2*W,2*H]);
   const polys=pts.map((_,i)=>vor.cellPolygon(i));const key=p=>p[0].toFixed(2)+','+p[1].toFixed(2);
   edges=[];
-  for(let i=0;i<pts.length;i++)for(const j of vor.neighbors(i)){if(j<=i)continue;const s=new Set(polys[j].map(key));const sh=polys[i].filter(p=>s.has(key(p)));if(sh.length>=2)edges.push({i,j,d:`M${sh[0]}L${sh[1]}`})}
-  cellD=pts.map((_,i)=>vor.renderCell(i));
+  for(let i=0;i<pts.length;i++)for(const j of vor.neighbors(i)){if(j<=i)continue;const s=new Set(polys[j].map(key));const sh=polys[i].filter(p=>s.has(key(p)));if(sh.length>=2){const [a,b]=ori(pts[i],sh[0],sh[1]),pl=bend('e',i,j,a,b);edges.push({i,j,a,b,pl,d:'M'+pl.join('L')})}}
+  const side=new Map();for(const e of edges){if(e.pl.length<3)continue;side.set(key(e.a)+'|'+key(e.b),e.pl);side.set(key(e.b)+'|'+key(e.a),[...e.pl].reverse())}
+  cellD=polys.map(P=>{let d='M'+P[0];for(let m=1;m<P.length;m++){const w=side.get(key(P[m-1])+'|'+key(P[m]));d+=w?'L'+w.slice(1).join('L'):'L'+P[m]}return d+'Z'});
   const outer=R.filter(r=>r.id.startsWith('x_')).flatMap(r=>r.seeds);
   const jz=J.map(j=>j.zhou).concat(ZS.map(s=>s[2]));jpts=J.map(j=>proj([j.lon,j.lat])).concat(ZS.map(s=>proj(s))).concat(outer.map(s=>proj(s)));
   const jv=d3.Delaunay.from(jpts).voronoi([-W,-H,2*W,2*H]);const jpol=jpts.map((_,i)=>jv.cellPolygon(i));jedges=[];
-  for(let i=0;i<jz.length;i++)for(const k of jv.neighbors(i)){if(k<=i||k>=jz.length||jz[i]===jz[k]||jz[i]==='-'||jz[k]==='-')continue;const st=new Set(jpol[k].map(key));const sh=jpol[i].filter(q=>st.has(key(q)));if(sh.length>=2)jedges.push({i,j:k,d:`M${sh[0]}L${sh[1]}`})}
+  for(let i=0;i<jz.length;i++)for(const k of jv.neighbors(i)){if(k<=i||k>=jz.length||jz[i]===jz[k]||jz[i]==='-'||jz[k]==='-')continue;const st=new Set(jpol[k].map(key));const sh=jpol[i].filter(q=>st.has(key(q)));if(sh.length>=2){const [a,b]=ori(jpts[i],sh[0],sh[1]);jedges.push([a,b,bend('z',i,k,a,b)])}}
+  zbPrep();
   const zs=new Map();J.forEach((j,i)=>{const o=zs.get(j.zhou)||{x:0,y:0,n:0};o.x+=jpts[i][0];o.y+=jpts[i][1];o.n++;zs.set(j.zhou,o)});
   zhLab=[...zs].map(([z,o])=>({t:ZM.get(z).replace('州',' 州'),xy:proj.invert([o.x/o.n,o.y/o.n])}));
   anchors.clear();
@@ -291,19 +309,66 @@ function layout(){
   const mg=svg.append('g').attr('id','mg');
   const cg=mg.append('g').attr('clip-path','url(#lc)');
   cellN=cg.append('g').attr('id','cells').selectAll('path').data(cellD).join('path').attr('d',d=>d).attr('class','cell none').nodes();prevOwn=[];
-  cg.append('g').attr('id','zb').selectAll('path').data(jedges).join('path').attr('class','zb').attr('d',e=>e.d);
-  cg.append('g').selectAll('path').data(RIVERS).join('path').attr('class','riv').attr('d',c=>gp({type:'LineString',coordinates:c}));
+  // 山川底图：垫在疆域颜色之上、线和字之下；图片与地图用同一投影，两个角对齐即可
+  {const a=proj(RLF[0]),b=proj(RLF[1]);cg.append('image').attr('id','rlf').attr('x',a[0]).attr('y',a[1]).attr('width',b[0]-a[0]).attr('height',b[1]-a[1]).attr('preserveAspectRatio','none').style('pointer-events','none')}
+  cg.append('g').attr('id','zb').append('path').attr('class','zb');
+  cg.append('g').attr('id','rv0').selectAll('path').data(RIVERS).join('path').attr('class','riv').attr('d',c=>gp({type:'LineString',coordinates:c}));
+  cg.append('g').attr('id','lks');cg.append('g').attr('id','rv1');
   cg.append('g').attr('id','pb');
   cg.append('g').selectAll('path').data(cellD).join('path').attr('class','hit').attr('d',d=>d)
     .on('pointermove',(e,d)=>{const i=cellD.indexOf(d),r=R[ptReg[i]],o=ownerAt(r,year),p=PM.get(o),z=ptZ[i];
       tip(e,`<b>${esc(r.name)}</b>${esc(p?p.name:'不属所列政权')}${looseAt(r,year)?'（臣属）':''}${z?'　·　'+esc(ZM.get(z)):''}`)})
     .on('pointerleave',hide);
   svg.append('g').attr('id','ov');
-  fxInit();applyFx();
+  fxInit();applyFx();applyRlf();
   svg.call(zoom).on('dblclick.zoom',null);
   svg.call(zoom.transform,T);
   draw();
 }
+// 山形图是灰度的：中灰为平地，暗处转成半透明的黑，亮处转成半透明的暖白，这样才能透出疆域颜色
+let RLU=null,RLP=null;
+function relief(){return new Promise((ok,no)=>{const m=new Image();m.onerror=no;m.onload=()=>{const c=document.createElement('canvas');const sc=innerWidth<=900?.6:1;c.width=Math.round(m.naturalWidth*sc);c.height=Math.round(m.naturalHeight*sc);const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(m,0,0,c.width,c.height);
+  const D=g.getImageData(0,0,c.width,c.height),a=D.data;for(let i=0;i<a.length;i+=4){const v=a[i]-128;if(v>0){a[i]=250;a[i+1]=240;a[i+2]=216;a[i+3]=v>2?v*1.245:0}else{a[i]=6;a[i+1]=a[i+2]=7;a[i+3]=v<-2?-v*1.753:0}}
+  g.putImageData(D,0,0);c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(),'image/png')};m.src='data/relief.webp'})}
+// 边界不走直线：沿山脊、河流弯曲的走向事先算好，存在 data/border.json；读不到时仍是直线
+let BD={};
+const ori=(p,a,b)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0?[a,b]:[b,a];
+function bend(k,i,j,a,b){const v=BD[k]&&BD[k][i+'-'+j],L=dst(a,b),u=proj.scale()*Math.PI/180;if(!v||Math.abs(L/u-v[0]/1000)>.02)return [a,b];
+  const x=(b[0]-a[0])/L,y=(b[1]-a[1])/L,o=[a];for(let m=1;m<v.length;m+=2){const s=v[m]/1000*u,t=v[m+1]/1000*u;o.push([a[0]+x*s-y*t,a[1]+y*s+x*t])}o.push(b);return o}
+// 把一条折线按长度等分成 n 段
+function cut(pl,n){const c=[0];for(let m=1;m<pl.length;m++)c.push(c[m-1]+dst(pl[m-1],pl[m]));const T=c[c.length-1]||1,o=[];let m=1,cur=[pl[0]];
+  for(let k=1;k<=n;k++){const t=T*k/n;while(m<pl.length-1&&c[m]<t-1e-6)cur.push(pl[m++]);const f=k===n?1:(t-c[m-1])/(c[m]-c[m-1]||1),p=k===n?pl[pl.length-1]:[pl[m-1][0]+(pl[m][0]-pl[m-1][0])*f,pl[m-1][1]+(pl[m][1]-pl[m-1][1])*f];cur.push(p);o.push(cur);cur=[p]}
+  return o}
+// 州界和国界各算各的，走向相近时会并排成两条线：同一段边界只留国界，州界在快碰到时并过去
+let zbP=[];
+const segPt=(p,a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*x+(p[1]-a[1])*y)/(x*x+y*y||1)));return [a[0]+x*t,a[1]+y*t]};
+const dst=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+function zbPrep(){const u=proj.scale()*Math.PI/180,near=u*1.7,step=u*.25;zbP=[];
+  const E=edges.filter(e=>ptReg[e.i]!==ptReg[e.j]);
+  for(const [a,b,pl] of jedges){const L=dst(a,b),n=Math.max(1,Math.round(L/step)),ct=cut(pl,n),dx=(b[0]-a[0])/(L||1),dy=(b[1]-a[1])/(L||1);
+    for(let k=0;k<n;k++){const p=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],q=[a[0]+(b[0]-a[0])*(k+1)/n,a[1]+(b[1]-a[1])*(k+1)/n],m=[(p[0]+q[0])/2,(p[1]+q[1])/2],by=[];
+      for(const e of E){const c=segPt(m,e.a,e.b),d=dst(m,c);if(d>near)continue;const l=dst(e.a,e.b);if(l<u*.05)continue;
+        const cos=Math.abs(((e.b[0]-e.a[0])*dx+(e.b[1]-e.a[1])*dy)/l);if(d<u*.3?cos>.5:cos>.78)by.push(e)}
+      const w=ct[k];zbP.push({p:w[0],q:w[w.length-1],w,by,c:vor.delaunay.find(...m),len:dst(p,q)})}}}
+function zbPath(){const u=proj.scale()*Math.PI/180,K=p=>p[0].toFixed(1)+','+p[1].toFixed(1),bd=e=>own[e.i]!==own[e.j];
+  const st=zbP.map(z=>!show.terr?null:!own[z.c]?'x':z.by.find(bd)||null),nd=new Map();
+  zbP.forEach((z,i)=>{for(const p of [z.p,z.q]){const k=K(p);nd.has(k)||nd.set(k,{p,v:[],h:[]});nd.get(k)[st[i]?'h':'v'].push(i)}});
+  // 剩下的零碎小段不画
+  const seen=new Set(),keep=new Set();zbP.forEach((z,i)=>{if(st[i]||seen.has(i))return;const q=[i],g=[];seen.add(i);let L=0;while(q.length){const j=q.pop();g.push(j);L+=zbP[j].len;for(const p of [zbP[j].p,zbP[j].q])for(const k of nd.get(K(p)).v)if(!seen.has(k)){seen.add(k);q.push(k)}}if(L>u*1.3)g.forEach(j=>keep.add(j))});
+  const bs=edges.filter(bd).flatMap(e=>e.pl.slice(1).map((q,m)=>[e.pl[m],q]));
+  // 小段首尾相接连成长线，虚线才均匀
+  const S=[...keep].map(i=>zbP[i].w);
+  for(const n of nd.values()){const h=n.h.map(i=>st[i]).find(x=>x&&x!=='x');if(h&&n.v.length===1&&keep.has(n.v[0])){const c=d3.least(bs.map(([a,b])=>segPt(n.p,a,b)),c=>dst(c,n.p));if(dst(c,n.p)<u*1.85)S.push([n.p,c])}}
+  const at=new Map();S.forEach((g,i)=>[g[0],g[g.length-1]].forEach(p=>{const k=K(p);at.has(k)?at.get(k).push(i):at.set(k,[i])}));
+  const done=new Set();let d='';const walk=(i,p)=>{const o=[p];for(;;){done.add(i);const g=K(S[i][0])===K(p)?S[i]:[...S[i]].reverse();p=g[g.length-1];o.push(...g.slice(1));const nx=at.get(K(p));if(nx.length!==2)break;i=nx.find(j=>!done.has(j));if(i===undefined)break}d+='M'+o.join('L')};
+  S.forEach((g,i)=>{if(done.has(i))return;for(const p of [g[0],g[g.length-1]])if(at.get(K(p)).length!==2&&!done.has(i))walk(i,p)});S.forEach((g,i)=>{if(!done.has(i))walk(i,g[0])});
+  return d}
+function applyRlf(){const on=show.rlf,im=d3.select('#rlf');if(im.empty())return;
+  im.style('display',on?null:'none').style('opacity',rlfo/100);if(on&&!im.attr('href')){if(RLU)im.attr('href',RLU);else if(!RLP)RLP=relief().then(u=>{RLU=u;applyRlf()}).catch(()=>{})}
+  if(on&&!RIV)RIV=fetch('data/rivers.json').then(r=>r.ok?r.json():null).then(j=>{RIV=j?j.rivers:[];LKS=j&&j.lakes||[];applyRlf()}).catch(()=>{RIV=[]});
+  const ok=on&&Array.isArray(RIV)&&RIV.length;d3.select('#rv0').style('display',ok?'none':null);
+  d3.select('#lks').selectAll('path').data(ok?LKS:[]).join('path').attr('class',d=>d[0]?'lk old':'lk').attr('d',d=>gp({type:'LineString',coordinates:d[1]}));
+  d3.select('#rv1').selectAll('path').data(ok?RIV:[]).join('path').attr('class','riv').style('stroke-width',d=>d[0]*.8).attr('d',d=>gp({type:'LineString',coordinates:d[1]}))}
 const FX={ps:[],amb:[],raf:0,ctx:null,sprite:null,dpr:1};
 const reduceMQ=matchMedia('(prefers-reduced-motion: reduce)');
 function fxInit(){const c=$('fx');FX.dpr=Math.min(2,devicePixelRatio||1);c.width=W*FX.dpr;c.height=H*FX.dpr;FX.ctx=c.getContext('2d');
@@ -344,10 +409,12 @@ const PLX={令支:[118.7,40],蒲坂:[110.32,34.85],瑕丘:[116.83,35.55],钟离:
 function places(r){  // 地区名里的每个地方 → 地图上的点；同一处的合成一个名字，没有确切地点的写在区域中间
   const inR=ll=>ptReg[vor.delaunay.find(...proj(ll))]===R.indexOf(r);
   const find=n=>{const c=[];C.forEach(x=>{if(x[0]===n||x[0]===n+'山')c.push([x[2],x[3]])});J.forEach(j=>{if(j.name===n||j.name.replace(/[郡国]$/,'')===n||(j.seat||'').replace(/县$/,'')===n)c.push([j.lon,j.lat])});if(PLX[n])c.push(PLX[n]);return c.find(inR)};
-  const near=(a,b)=>Math.hypot((a[0]-b[0])*.82,a[1]-b[1])<.3,out=[],free=[];
+  const near=(a,b)=>Math.hypot((a[0]-b[0])*.82,a[1]-b[1])<.24,out=[],free=[];
   for(const g of r.name.match(/[^、（]+(（[^）]*）)?/g)){const [,o,,i]=g.match(/^([^（]+)(（([^）]*)）)?$/),O=find(o),I=(i?i.split('、'):[]).map(n=>[n,find(n)]);
     const got=I.filter(x=>x[1]),far=got.filter(x=>O&&!near(O,x[1]));
-    if(O){const nr=I.filter(x=>!far.includes(x)).map(x=>x[0]);out.push([far.length?o+(nr.length?'（'+nr.join('、')+'）':''):g,O]);far.forEach(x=>out.push(x))}
+    // 括号里是城、外面是郡或地区名时，说的是同一处（如“上党（长子）”），只标在那座城
+    if(O&&far.length===1&&I.length===1&&!C.some(x=>x[0]===o||x[0]===o+'山')&&!J.some(j=>j.name.replace(/[郡国]$/,'')===far[0][0]))out.push([g,far[0][1]]);
+    else if(O){const nr=I.filter(x=>!far.includes(x)).map(x=>x[0]);out.push([far.length?o+(nr.length?'（'+nr.join('、')+'）':''):g,O]);far.forEach(x=>out.push(x))}
     else if(got.length===1)out.push([g,got[0][1]]);
     else{got.forEach(x=>out.push(x));free.push(got.length?o:g)}}
   const m=[];for(const [n,ll] of out){const s=m.find(x=>near(x.ll,ll));if(s)s.n+='、'+n;else m.push({n,ll})}
@@ -355,6 +422,7 @@ function places(r){  // 地区名里的每个地方 → 地图上的点；同一
 function unmark(){if(!marked)return;marked.classList.remove('at');marked=null;d3.select('#hlg').remove();document.querySelectorAll('#ov .under').forEach(n=>n.classList.remove('under'))}
 function mark(li){if(li===marked)return;unmark();const [k,id,yy]=li.dataset.at.split(':');let ids=[],labs=[],mid=null;
   if(k==='c'){const c=C.find(c=>c[0]===id);if(!c)return;mid=T.apply(proj([c[2],c[3]]));labs=[{n:id,xy:mid,ring:true}]}
+  else if(k==='e'){const b=((EV[id]||[])[+yy]||{}).b;if(!b)return;labs=b.map(([n,lo,la,t])=>({n,xy:T.apply(proj([lo,la])),ring:true,c:'e'+(t||0)}));mid=labs[0].xy}
   else{const ri=R.findIndex(r=>r.id===id);ids=ptReg.map((_,i)=>i).filter(i=>k==='r'?ptReg[i]===ri:ownerAt(R[ptReg[i]],+yy)===id);if(!ids.length)return;
     const cx=d3.mean(ids,i=>pts[i][0]),cy=d3.mean(ids,i=>pts[i][1]);mid=T.apply(pts[d3.least(ids,i=>(pts[i][0]-cx)**2+(pts[i][1]-cy)**2)]);
     if(k==='r'){const s=places(R[ri]);labs=s.pts.map(o=>({n:o.n,xy:T.apply(proj(o.ll))}));if(s.free)labs.push({n:s.free,xy:mid,area:true})}
@@ -363,15 +431,15 @@ function mark(li){if(li===marked)return;unmark();const [k,id,yy]=li.dataset.at.s
   // 看得见的范围：不被右侧面板和时间轴挡住的部分
   const X1=W>900?W-370:W-8,Y1=W>900?H-$('dock').offsetHeight-8:H-8-Math.max(0,(gh||0)-GH0()),vis=([x,y])=>x>8&&x<X1&&y>8&&y<Y1;
   if(!labs.some(l=>vis(l.xy))&&!ids.some(i=>vis(T.apply(pts[i])))){const [x,y]=mid,ex=Math.max(70,Math.min(X1-70,x)),ey=Math.max(110,Math.min(Y1-14,y)),dx=x-ex,dy=y-ey;
-    labs=[{n:(Math.abs(dx)>Math.abs(dy)?(dx<0?'← ':'→ '):(dy<0?'↑ ':'↓ '))+li.textContent.split('：')[0],xy:[ex,ey],area:true}]}
+    labs=[{n:(Math.abs(dx)>Math.abs(dy)?(dx<0?'← ':'→ '):(dy<0?'↑ ':'↓ '))+(k==='e'?labs[0].n:li.textContent.split('：')[0]),xy:[ex,ey],area:true,c:labs[0]&&labs[0].c}]}
   const g=svg.append('g').attr('id','hlg');
   const used=labs.filter(l=>!l.area).map(({xy:[x,y]})=>({x0:x-6,x1:x+6,y0:y-6,y1:y+6})),hit=(p,q)=>p.x0<q.x1&&p.x1>q.x0&&p.y0<q.y1&&p.y1>q.y0;
   {const o=$('map').getBoundingClientRect();document.querySelectorAll('#ov g.ct circle').forEach(n=>{const r=n.getBoundingClientRect();used.push({x0:r.left-o.left,x1:r.right-o.left,y0:r.top-o.top,y1:r.bottom-o.top})})}
   for(const l of labs){const [x,y]=l.xy,w=l.n.length*(l.fs?l.fs*1.35:16),s=w/2+11;
-    const c=l.fs?[[0,5]]:l.area?[[0,5],[0,-8],[0,18],[0,-20],[0,30]]:[[s,5],[-s,5],[0,-12],[0,24],[s,-10],[-s,-10],[s,20],[-s,20]];
+    const c=l.fs?[[0,5]]:l.area?[[0,5],[0,-8],[0,18],[0,-20],[0,30]]:[[s,5],[-s,5],[0,-12],[0,24],[s,-10],[-s,-10],[s,20],[-s,20]];if(l.c&&!l.area)c.push([0,38],[0,-26],[s,34],[-s,34],[s,-24],[-s,-24]);
     const box=([dx,dy])=>({x0:x+dx-w/2,x1:x+dx+w/2,y0:y+dy-15,y1:y+dy+5}),q=c.find(q=>{const b=box(q);return b.x0>4&&b.x1<W-4&&!used.some(u=>hit(u,b))})||c[0];used.push(box(q));
-    if(!l.area)g.append('circle').attr('cx',x).attr('cy',y).attr('r',l.ring?5:3.6).attr('class','pin');
-    g.append('text').attr('x',x+q[0]).attr('y',y+q[1]).style('font-size',l.fs?l.fs+'px':null).style('letter-spacing',l.fs?'.35em':null).text(l.n)}
+    if(!l.area)g.append('circle').attr('cx',x).attr('cy',y).attr('r',l.ring?5:3.6).attr('class','pin '+(l.c||''));
+    g.append('text').attr('class',l.c||null).attr('x',x+q[0]).attr('y',y+q[1]).style('font-size',l.fs?l.fs+'px':null).style('letter-spacing',l.fs?'.35em':null).text(l.n)}
   // 原来的字和亮起的地名重叠时先让开
   const bs=[...g.node().querySelectorAll('text,.pin,.ring')].map(n=>n.getBoundingClientRect());
   document.querySelectorAll('#ov text').forEach(n=>{if(!n.textContent)return;const a=n.getBoundingClientRect();if(bs.some(b=>a.left<b.right&&a.right>b.left&&a.top+2<b.bottom&&a.bottom-2>b.top))n.classList.add('under')})}
@@ -388,7 +456,7 @@ function draw(anim){
 
   $('map').classList.toggle('dim',!!focus);
   d3.select('#pb').style('display',show.terr?null:'none').selectAll('path').data(edges.filter(e=>own[e.i]!==own[e.j]&&(own[e.i]||own[e.j])),e=>e.d).join('path').attr('class','pb').attr('d',e=>e.d);
-  d3.select('#zb').style('display',show.zhou?null:'none');
+  d3.select('#zb').style('display',show.zhou?null:'none').select('path').attr('d',show.zhou?zbPath():null);
   overlay(anim);panel();
 }
 function overlay(anim){
@@ -417,7 +485,6 @@ function overlay(anim){
       for(const d of [0,1,-1,2,-2]){const yy=base+d*l.s*1.05;if(d){const bp=T.invert([l.x,yy-l.s*.35]);if(own[vor.delaunay.find(bp[0],bp[1],l.a.seed)]!==po)continue}
         const c=clash(l,yy)+Math.abs(d)*.1;if(c<bc){bc=c;best=yy}if(c<.5)break}
       l.a.dy=best-base;l.a.fresh=false}l.y=best;if(k<3&&placed.some(o=>Math.abs(o.x-l.x)<l.w0+o.w-10&&o.top<best+l.s*.15&&o.bot>best-l.s*.85)){l.hide=true;continue}placed.push({x:l.x,w:l.t.length*l.s*.62+10,top:best-l.s*.85,bot:best+l.s*.15})}
-  ov.selectAll('text.mt-lbl').data(k>=1.3?MOUNT:[]).join('text').attr('class','mt-lbl').attr('transform',d=>`translate(${at([d[1],d[2]])})`).text(d=>d[0]);
   const zl=show.zhou&&(k>=1.4||!nar)?zhLab.map(d=>({d,xy:at(d.xy)})).filter(o=>!cityXY.some(([cx,cy])=>Math.abs(cx+20-o.xy[0])<44&&Math.abs(cy-(o.xy[1]-18))<14)&&!placed.some(p=>Math.abs(p.x-o.xy[0])<p.w&&p.top<o.xy[1]-10&&p.bot>o.xy[1]-26)):[];
   ov.selectAll('text.zh-lbl').data(zl).join('text').attr('class','zh-lbl').attr('transform',o=>`translate(${o.xy})`).attr('dy',-14).text(o=>o.d.t);
   ov.selectAll('text.pe-lbl').data(PER.filter(p=>{if(y<p.start||y>p.end)return false;const [x,yy]=at([p.lon,p.lat]);return !placed.some(o=>Math.abs(o.x-x)<o.w+20&&o.top<yy+4&&o.bot>yy-14)})).join('text').attr('class','pe-lbl').attr('transform',d=>`translate(${at([d.lon,d.lat])})`).text(d=>d.name);
@@ -468,6 +535,16 @@ function overlay(anim){
   sel.select('circle').transition('cap').duration(anim?500:0).attr('r',d=>d.cap?5:3.2);
   sel.select('text').attr('dx',d=>(d.cap?9:7)*(d.left?-1:1)).attr('text-anchor',d=>d.left?'end':'start').text(d=>cityHid(d)?'':d.c[0]);
   sel.filter(d=>d.cap).raise();
+  const B=placed.map(p=>({x0:p.x-p.w,x1:p.x+p.w,y0:p.top,y1:p.bot}));
+    for(const o of cs){const [x,y]=o.xy;B.push({x0:x-7,x1:x+7,y0:y-7,y1:y+7});if(!cityHid(o))B.push(cityBox(o,o.left))}
+    zl.forEach(o=>{if(!o.off)B.push({x0:o.xy[0]-26,x1:o.xy[0]+26,y0:o.xy[1]-26,y1:o.xy[1]-10})});
+    jl.forEach(o=>{B.push({x0:o.x-6,x1:o.x+6,y0:o.y-6,y1:o.y+6});if(o.n){const w=o.n.length*6.5;B.push({x0:o.x+o.dx-w,x1:o.x+o.dx+w,y0:o.y+o.dy-10,y1:o.y+o.dy+3})}});
+    PER.forEach(p=>{if(y<p.start||y>p.end)return;const [x,yy]=at([p.lon,p.lat]),w=p.name.length*8;B.push({x0:x-w,x1:x+w,y0:yy-11,y1:yy+3})});
+  // 山名、水名最后放，只占别的字留下的空
+  const nm=[];if(show.nm){const lv=k>=(nar?3:2.4)?3:k>=(nar?1.9:1.3)?2:1;
+    for(const lev of [1,2,3])if(lev<=lv)for(const [t,A] of [['m',MOUNT],['l',LAKE],['w',WATER]])for(const [n,l,ps] of A){if(l!==lev)continue;const w=n.replace('　',' ').length*(t==='m'?8.5:7)+3;
+      for(const ll of ps){const [x,y0]=at(ll),yy=y0+(t==='w'?-5:4);if(x<w||x>W-w||yy<14||yy>H-4)continue;const b={x0:x-w,x1:x+w,y0:yy-11,y1:yy+3};if(B.some(q=>hit(q,b)))continue;B.push(b);nm.push({n,t,x,y:yy});break}}}
+  ov.selectAll('text.nm-lbl').data(nm,d=>d.n).join('text').attr('class',d=>'nm-lbl '+d.t).attr('x',d=>d.x).attr('y',d=>d.y).text(d=>d.n);
   if(marked&&marked.isConnected){const li=marked;unmark();mark(li)}
 }
 function panel(){
@@ -485,7 +562,7 @@ function panel(){
   if(y>Y0)R.forEach(r=>{const a=ownerAt(r,y-1),b=ownerAt(r,y);if(a!==b){const nm=(id,yy)=>id?esc(short(PM.get(id).name))+(looseAt(r,yy)?'（臣属）':''):'化外';add(`${esc(r.name)}：${nm(a,y-1)} → ${nm(b,y)}`,`r:${r.id}`)}});
   $('chg').innerHTML=ev.length?ev.map(([t,at])=>`<li data-at="${esc(at)}">${t}</li>`).join(''):'<li class="q">与上一年相同</li>';
   const evs=EV[y]||[];
-  $('ev').innerHTML=evs.length?evs.map(e=>`<li><b>${esc(e.t)}</b><p>${esc(e.d)}</p></li>`).join(''):'<li class="q">这一年没有收录大事</li>';
+  $('ev').innerHTML=evs.length?evs.map((e,i)=>`<li${e.b?` data-at="e:${y}:${i}"`:''}><b>${esc(e.t)}</b><p>${esc(e.d)}</p></li>`).join(''):'<li class="q">这一年没有收录大事</li>';
   document.querySelectorAll('.bar').forEach(b=>{const p=PM.get(b.dataset.id);b.classList.toggle('on',alive(p,y));b.classList.toggle('f',focus===p.id)});
   markEv();
   const cur=(EV[y]||[]).slice(0,1).map(e=>[y,e.t]),prev=EVENTS.filter(e=>e[0]<y).pop(),hv=$('hev');
@@ -584,15 +661,21 @@ $('sl').addEventListener('input',e=>{stop();setYear(+e.target.value)});
 $('prev').onclick=()=>{stop();setYear(year-1)};$('next').onclick=()=>{stop();setYear(year+1)};
 $('play').onclick=()=>{if(timer)return stop();if(year>=Y1)setYear(Y0);$('play').textContent='暂停';let t0=performance.now();const tick=now=>{if(!timer)return;if(now-t0>=650){t0=now;if(year>=Y1)return stop();setYear(year+1)}timer=requestAnimationFrame(tick)};timer=requestAnimationFrame(tick)};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft'){stop();setYear(year-1)}if(e.key==='ArrowRight'){stop();setYear(year+1)}});
-$('chg').addEventListener('pointerover',e=>{const li=e.target.closest('li[data-at]');if(li&&e.pointerType!=='touch')mark(li)});
-$('chg').addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')unmark()});
-$('chg').addEventListener('click',e=>{const li=e.target.closest('li[data-at]');if(!li||matchMedia('(hover:hover)').matches)return;li===marked?unmark():mark(li)});
+for(const box of [$('chg'),$('ev')]){box.addEventListener('pointerover',e=>{const li=e.target.closest('li[data-at]');if(li&&e.pointerType!=='touch')mark(li)});
+box.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')unmark()});
+box.addEventListener('click',e=>{const li=e.target.closest('li[data-at]');if(!li||matchMedia('(hover:hover)').matches)return;if(li===marked)return unmark();mark(li);
+  // 手机上地图可能已经滚出屏幕，滚回去才看得见闪动
+  if(box===$('ev')&&$('box').getBoundingClientRect().bottom<200)scrollTo({top:0,behavior:'smooth'})});}
 $('pl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;focus=focus===b.dataset.id?null:b.dataset.id;draw()});
 $('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.k)return;const k=b.dataset.k;show[k]=!show[k];b.setAttribute('aria-pressed',show[k]);
-  if(k==='mist'||k==='gold'){applyFx();try{localStorage.setItem('sl16-fx',JSON.stringify({mist:show.mist,gold:show.gold}))}catch(e){}}else draw()});
+  if(k==='rlf'){applyRlf();saveRlf()}else if(k==='nm'){draw();try{localStorage.setItem('sl16-nm',show.nm?1:0)}catch(e){}}else if(k==='mist'||k==='gold'){applyFx();try{localStorage.setItem('sl16-fx',JSON.stringify({mist:show.mist,gold:show.gold}))}catch(e){}}else draw()});
 function applyFx(){document.querySelector('#box .mist').style.display=show.mist?'':'none';document.querySelector('#box .waves').style.display=show.mist?'':'none';
   if(show.gold)fxStart();else{cancelAnimationFrame(FX.raf);FX.raf=0;FX.ctx&&FX.ctx.clearRect(0,0,W,H)}}
 try{const f=JSON.parse(localStorage.getItem('sl16-fx')||'{}');['mist','gold'].forEach(k=>{if(typeof f[k]==='boolean'){show[k]=f[k];document.querySelector(`#layers [data-k=${k}]`).setAttribute('aria-pressed',f[k])}})}catch(e){}
+function saveRlf(){try{localStorage.setItem('sl16-rlf',JSON.stringify([show.rlf,rlfo]))}catch(e){}}
+$('rlfo').addEventListener('input',e=>{rlfo=+e.target.value;if(!show.rlf){show.rlf=true;document.querySelector('#layers [data-k=rlf]').setAttribute('aria-pressed',true)}applyRlf();saveRlf()});
+try{const v=JSON.parse(localStorage.getItem('sl16-rlf'));if(v&&typeof v[0]==='boolean'&&v[1]>=5&&v[1]<=100){show.rlf=v[0];rlfo=v[1];$('rlfo').value=rlfo;document.querySelector('#layers [data-k=rlf]').setAttribute('aria-pressed',v[0])}}catch(e){}
+try{if(localStorage.getItem('sl16-nm')==='0'){show.nm=false;document.querySelector('#layers [data-k=nm]').setAttribute('aria-pressed',false)}}catch(e){}
 $('reset').onclick=()=>svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity);
 $('zin').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.6);
 $('zout').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1/1.6);
@@ -612,8 +695,8 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--dockb',$('d
   g.addEventListener('keydown',e=>{const d=e.key==='ArrowDown'?12:e.key==='ArrowUp'?-12:0;if(d){e.preventDefault();set(pn.offsetHeight+d)}})}
 let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(R){T=d3.zoomIdentity;layout();gantt();lastPanel='';panel()}},120)});
 
-Promise.all(['polities','regions','zhou','cities','jun'].map(n=>fetch(`data/${n}.json`)).concat(fetch('data/land.geojson')).map(p=>p.then(r=>{if(!r.ok)throw new Error(r.url);return r.json()})).concat(fetch('data/events.json').then(r=>r.ok?r.json():{}).catch(()=>({}))))
-.then(([pj,rj,zj,cj,jj,land,ej])=>{J=jj.jun.filter(j=>j.lon!=null&&j.status!=='pending');
+Promise.all(['polities','regions','zhou','cities','jun'].map(n=>fetch(`data/${n}.json`)).concat(fetch('data/land.geojson')).map(p=>p.then(r=>{if(!r.ok)throw new Error(r.url);return r.json()})).concat(fetch('data/events.json').then(r=>r.ok?r.json():{}).catch(()=>({}))).concat(fetch('data/border.json').then(r=>r.ok?r.json():{}).catch(()=>({}))))
+.then(([pj,rj,zj,cj,jj,land,ej,bj])=>{BD=bj||{};J=jj.jun.filter(j=>j.lon!=null&&j.status!=='pending');
   P=pj.polities;PER=pj.periphery;R=rj.regions;Z=zj.zhou;ZS=zj.shape||[];C=cj.cities;LAND=land;
   EV=ej.events||{};PM=new Map(P.map(p=>[p.id,p]));ZM=new Map(Z.map(z=>[z.id,z.name]));
   try{const s=+localStorage.getItem('sl16-year');if(s>=Y0&&s<=Y1)year=s}catch(e){}

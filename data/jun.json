@@ -1093,15 +1093,16 @@
    "id": "j078",
    "zhou": "qin",
    "name": "天水郡",
-   "seat": "冀县",
+   "seat": "上邽县",
    "name_trad": "天水郡",
-   "seat_trad": "冀縣",
-   "modern": "甘肃天水市甘谷县境",
-   "source": "https://zh.wikipedia.org/wiki/冀县",
+   "seat_trad": "上邽縣",
+   "modern": "甘肃省天水市",
+   "source": "《晋书·地理志》天水郡首县；太康七年（286）秦州复立，镇上邽",
    "status": "ok",
-   "lon": 105.3297,
-   "lat": 34.7397,
-   "coord_from": "Wikidata Q1201599（甘谷县）"
+   "lon": 105.7,
+   "lat": 34.58,
+   "coord_from": "与城市表上邽同点",
+   "note": "东汉郡治在冀县（今甘谷），西晋以上邽居首。"
   },
   {
    "id": "j079",
@@ -1112,10 +1113,11 @@
    "seat_trad": "臨渭縣",
    "modern": "甘肃省天水市东",
    "source": "https://zh.wikipedia.org/wiki/略阳郡",
-   "status": "ok",
-   "lon": 105.7311,
-   "lat": 34.5809,
-   "coord_from": "Wikidata Q533157（天水市）"
+   "status": "weak",
+   "lon": 105.95,
+   "lat": 34.72,
+   "coord_from": "Wikidata Q533157（天水市）",
+   "note": "临渭故城在今天水市东，确切位置不详，为约略位置"
   },
   {
    "id": "j080",

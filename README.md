@@ -14,6 +14,8 @@
 - `data/jun.json`：西晋太康前后 173 个郡国。郡名、郡治据维基百科《晋朝行政区划》；`modern` 是出处条目原文所写的今地，`source` 为出处链接；坐标取自维基数据中该现代地名的坐标（县级驻地或市中心，不是古城址实测位置）。`status`：`ok` 出处直接写明，`weak` 只给范围或间接对应，`pending` 未查到可靠出处（不上图），`nocoord` 今地已知但无坐标。只标郡治，不画郡界。
 - `research/`：查证脚本与中间结果（从中文维基批量读取条目原文、摘出含“今”的句子），便于复核。
 - `data/land.geojson`：Natural Earth 1:50m 陆地轮廓（公共领域）。
+- `data/rivers.json`：主要河流走向，取自 Natural Earth 1:10m（公共领域）并简化；黄河郑州以下、淮河下游沿用东汉以后故道的示意线。
+- `data/relief.webp`：山形底图，灰度，中灰为平地；由 AWS Terrain Tiles（Mapzen）公开高程数据绘制，数据来源含 SRTM、GMTED2010、ETOPO1，是今天的地形。投影与页面相同，两角经纬度写在 `index.html` 的 `RLF`。
 
 疆域为示意级，区块易手年份为近似值。修正方法：改 `tl` 里的年份；要更细的边界就给区块拆分或添加 seeds。
 
@@ -47,3 +49,11 @@ function setYear(y) { map.setFilter('sl16-fill', yf(y)); map.setFilter('sl16-lin
 
     npm i d3-delaunay d3-geo polygon-clipping
     node tools/export-geojson.mjs .
+
+山名、水名写在 `index.html` 的 `MOUNT`、`WATER` 里，水名用当时的叫法（如濡水即今滦河、西汉水即今嘉陵江、郁水即今西江），由“山川名”按钮单独开关。州界与国界走向相近的地方只画国界。
+
+湖泊在 `data/rivers.json` 的 `lakes` 里，名字在 `index.html` 的 `LAKE`。滇池、洱海与湟水、弱水、洮水、泗水、滹沱水、洛水的形状来自 OpenStreetMap（© OpenStreetMap contributors，ODbL），其余来自 Natural Earth；虚线圈为已消失或大变的湖泽，只示意位置。
+
+`data/events.json` 里的 `b` 是点大事件时在地图上闪动的地点：`[地名, 经度, 纬度, 类别]`，类别 1 为水边（蓝）、2 为山（金）、不写为城市等（红）。位置为今地近似；参合陂有争议，标在岱海一带。
+
+`data/border.json`：国界、州界的弯曲走向，按公开高程数据和河流推算（沿山脊、河流），替代原来的直线，仍是示意；没有这个文件时边界退回直线。改动 `regions.json` 的 `seeds` 或 `zhou.json` 的 `shape` 后需要重算。
