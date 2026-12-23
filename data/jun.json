@@ -1,5 +1,5 @@
 {
- "_note": "西晋太康前后郡国。郡名、郡治据维基百科《晋朝行政区划》；modern 为出处条目原文所述今地；坐标取自维基数据中对应现代地名的坐标（县级驻地或市中心，非古城址精确位置）。status: ok 出处直接写明；weak 出处只给范围或间接对应；pending 未查到可靠出处，不上图。",
+ "_note": "西晋太康前后郡国。郡名、郡治据维基百科《晋朝行政区划》；modern 为出处条目原文所述今地；坐标取自维基数据中对应现代地名的坐标（县级驻地或市中心，非古城址精确位置）。status: ok 出处直接写明；weak 出处只给范围或间接对应；pending 未查到可靠出处，不上图。 标明出自《简明中国历史地图集》的各郡，位置按该图西晋时期全图（太康二年，281 年）量取。州属以西晋末为准：武昌、安成、豫章等郡属江州，长沙等郡属湘州。",
  "jun": [
   {
    "id": "j000",
@@ -120,9 +120,12 @@
    "seat": "广平县",
    "name_trad": "廣平郡",
    "seat_trad": "廣平縣",
-   "modern": null,
-   "source": null,
-   "status": "pending"
+   "modern": "河北省曲周县一带",
+   "source": "《简明中国历史地图集》西晋时期全图",
+   "status": "weak",
+   "lon": 114.95,
+   "lat": 36.81,
+   "coord_from": "据图上位置量取，误差约 10–30 公里"
   },
   {
    "id": "j009",
@@ -254,9 +257,12 @@
    "seat": "卢县",
    "name_trad": "濟北國",
    "seat_trad": "盧縣",
-   "modern": null,
-   "source": null,
-   "status": "pending"
+   "modern": "山东省平阴县西",
+   "source": "https://zh.wikipedia.org/wiki/济北郡",
+   "status": "weak",
+   "lon": 116.35,
+   "lat": 36.27,
+   "coord_from": "今地近似位置"
   },
   {
    "id": "j019",
@@ -626,9 +632,12 @@
    "seat": "徐无县",
    "name_trad": "北平郡",
    "seat_trad": "徐無縣",
-   "modern": null,
-   "source": null,
-   "status": "pending"
+   "modern": "河北省遵化市一带",
+   "source": "《简明中国历史地图集》西晋时期全图",
+   "status": "weak",
+   "lon": 118.15,
+   "lat": 40.2,
+   "coord_from": "据图上位置量取，误差约 10–30 公里"
   },
   {
    "id": "j046",
@@ -679,12 +688,12 @@
    "seat": "阳乐县",
    "name_trad": "遼西郡",
    "seat_trad": "陽樂縣",
-   "modern": "辽宁省义县西",
-   "source": "https://zh.wikipedia.org/wiki/辽西郡",
-   "status": "ok",
-   "lon": 121.2349,
-   "lat": 41.5325,
-   "coord_from": "Wikidata Q1331458（义县）"
+   "modern": "河北省卢龙县一带",
+   "source": "《简明中国历史地图集》西晋时期全图",
+   "status": "weak",
+   "lon": 118.99,
+   "lat": 39.87,
+   "coord_from": "据图上位置量取，误差约 10–30 公里"
   },
   {
    "id": "j050",
@@ -750,9 +759,12 @@
    "seat": "带方县",
    "name_trad": "帶方郡",
    "seat_trad": "帶方縣",
-   "modern": null,
-   "source": null,
-   "status": "pending"
+   "modern": "朝鲜黄海北道一带",
+   "source": "《简明中国历史地图集》西晋时期全图",
+   "status": "weak",
+   "lon": 125.8,
+   "lat": 38.5,
+   "coord_from": "据图上位置量取，误差约 10–30 公里"
   },
   {
    "id": "j055",
@@ -985,9 +997,12 @@
    "seat": "永平县",
    "name_trad": "張掖郡",
    "seat_trad": "永平縣",
-   "modern": null,
-   "source": null,
-   "status": "pending"
+   "modern": "甘肃省张掖市一带",
+   "source": "《简明中国历史地图集》西晋时期全图",
+   "status": "weak",
+   "lon": 100.4,
+   "lat": 38.98,
+   "coord_from": "据图上位置量取，误差约 10–30 公里"
   },
   {
    "id": "j072",
@@ -1165,9 +1180,12 @@
    "seat": "广汉县",
    "name_trad": "廣漢郡",
    "seat_trad": "廣漢縣",
-   "modern": null,
-   "source": null,
-   "status": "pending"
+   "modern": "四川省射洪市一带",
+   "source": "《简明中国历史地图集》西晋时期全图",
+   "status": "weak",
+   "lon": 105.33,
+   "lat": 30.77,
+   "coord_from": "据图上位置量取，误差约 10–30 公里"
   },
   {
    "id": "j085",
@@ -1274,9 +1292,12 @@
    "seat": "汶山县",
    "name_trad": "汶山郡",
    "seat_trad": "汶山縣",
-   "modern": null,
-   "source": null,
-   "status": "pending"
+   "modern": "四川省茂县一带",
+   "source": "《简明中国历史地图集》西晋时期全图",
+   "status": "weak",
+   "lon": 103.85,
+   "lat": 31.68,
+   "coord_from": "据图上位置量取，误差约 10–30 公里"
   },
   {
    "id": "j093",
@@ -1341,9 +1362,12 @@
    "seat": "万寿县",
    "name_trad": "牂柯郡",
    "seat_trad": "萬壽縣",
-   "modern": null,
-   "source": null,
-   "status": "pending"
+   "modern": "贵州省黄平县一带",
+   "source": "《简明中国历史地图集》西晋时期全图",
+   "status": "weak",
+   "lon": 108.05,
+   "lat": 26.85,
+   "coord_from": "据图上位置量取，误差约 10–30 公里"
   },
   {
    "id": "j098",
@@ -1834,7 +1858,7 @@
   },
   {
    "id": "j133",
-   "zhou": "jing",
+   "zhou": "jiang",
    "name": "武昌郡",
    "seat": "武昌县",
    "name_trad": "武昌郡",
@@ -1848,7 +1872,7 @@
   },
   {
    "id": "j134",
-   "zhou": "jing",
+   "zhou": "jiang",
    "name": "安成郡",
    "seat": "平都县",
    "name_trad": "安成郡",
@@ -2035,9 +2059,12 @@
    "seat": "晋兴县",
    "name_trad": "魏興郡",
    "seat_trad": "晉興縣",
-   "modern": null,
-   "source": null,
-   "status": "pending"
+   "modern": "湖北省郧西县一带",
+   "source": "《简明中国历史地图集》西晋时期全图",
+   "status": "weak",
+   "lon": 110.13,
+   "lat": 33.1,
+   "coord_from": "据图上位置量取，误差约 10–30 公里"
   },
   {
    "id": "j148",
@@ -2313,9 +2340,11 @@
    "name_trad": "新昌郡",
    "seat_trad": "麋泠縣",
    "modern": "越南永富省安朗县",
-   "source": "https://zh.wikipedia.org/wiki/新昌郡_(东吴)",
-   "status": "nocoord",
-   "note": "今地已查到，但未取得可靠坐标，暂不上图"
+   "source": "《简明中国历史地图集》西晋时期全图",
+   "status": "weak",
+   "lon": 105.55,
+   "lat": 21.2,
+   "coord_from": "据图上位置量取，误差约 10–30 公里"
   },
   {
    "id": "j168",
@@ -2324,9 +2353,12 @@
    "seat": "武宁县",
    "name_trad": "武平郡",
    "seat_trad": "武寧縣",
-   "modern": null,
-   "source": null,
-   "status": "pending"
+   "modern": "越南河内西北",
+   "source": "《简明中国历史地图集》西晋时期全图",
+   "status": "weak",
+   "lon": 105.63,
+   "lat": 21.4,
+   "coord_from": "据图上位置量取，误差约 10–30 公里"
   },
   {
    "id": "j169",
@@ -2369,6 +2401,20 @@
    "lon": 108.3327,
    "lat": 15.8777,
    "coord_from": "Wikidata Q36160（會安市）"
+  },
+  {
+   "id": "j172",
+   "zhou": "qing",
+   "name": "北海郡",
+   "seat": "平寿县",
+   "name_trad": "北海郡",
+   "seat_trad": "平壽縣",
+   "modern": "山东省潍坊市西南",
+   "source": "《简明中国历史地图集》西晋时期全图",
+   "status": "weak",
+   "lon": 118.97,
+   "lat": 36.7,
+   "coord_from": "据图上位置量取，误差约 10–30 公里"
   }
  ]
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>十六国逐年地图</title>
-<meta name="claude:search" content="五胡十六国时期（304–439）逐年交互历史地图，深黛色底、低饱和矿物色疆域、细线边界与朱砂点缀的博物馆式界面。拖动年表或播放，查看各政权疆域、国号、都城、西晋州郡界与古今地名，可缩放。疆域为示意，数据为开放 JSON。">
+<meta name="claude:search" content="五胡十六国时期（304–439）逐年交互历史地图，深黛色底、低饱和矿物色疆域、细线边界与朱砂点缀的博物馆式界面。拖动年表或播放，查看各政权疆域、国号、都城、西晋州界、郡治与古今地名，可缩放。疆域为示意，数据为开放 JSON。">
 <style>@font-face{font-family:"Noto Serif SC";src:url(lib/serif.woff2) format("woff2");font-weight:200 700;font-display:swap}@font-face{font-family:"Noto Sans SC";src:url(lib/sans.woff2) format("woff2");font-weight:300 500;font-display:swap}</style>
 <style>
 :root{color-scheme:dark;--bg:#0a0b0a;--sea:#070807;--paper:#141715;--gold:#c9a35c;--zhu:#c4492d;--gold2:#e9d5a6;--ink:#ece6da;--mute:#9a978e;--faint:rgba(236,230,218,.14);--serif:"Noto Serif SC","Songti SC",serif;--sans:"Noto Sans SC",system-ui,sans-serif}
@@ -30,8 +30,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 #base path{vector-effect:non-scaling-stroke}
 .riv{fill:none;stroke:rgba(150,178,190,.45);stroke-width:1;stroke-linecap:round}
 .pb{fill:none;stroke:rgba(236,230,218,.85);stroke-width:1.1;stroke-linejoin:round}
-.zb{fill:none;stroke:rgba(236,230,218,.35);stroke-width:.7;stroke-dasharray:3 4}
-.jb{fill:none;stroke:rgba(236,230,218,.2);stroke-width:.6}
+.zb{fill:none;stroke:rgba(240,234,220,.72);stroke-width:1.15;stroke-dasharray:7 3.5;stroke-linecap:round}
+@media(max-width:600px){.zb{stroke-width:.8;stroke:rgba(240,234,220,.6);stroke-dasharray:4 2.5}}
 .grat{fill:none;stroke:rgba(236,230,218,.05)}
 .hit{fill:transparent}
 #hlg{pointer-events:none}
@@ -210,7 +210,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
     <h2>大事件</h2>
     <ul class="ev" id="ev"></ul>
     <details class="note"><summary>疆域为示意 · 关于数据</summary>
-      <p>疆域按约 60 个地理区块、依史载易手年份标出，边界为示意，每年取年底状况；归附而未设郡县的地方（如吕光西征后的西域）与直辖地同色，悬停时注明“臣属”。州郡界由西晋太康前后 172 个郡国的郡治生成，158 个有出处（维基百科），13 个待考未上图。政权、国号、都城依公开资料；陆地轮廓来自 Natural Earth；黄河取东汉以后故道。数据文件见 data/ 目录。</p>
+      <p>疆域按约 60 个地理区块、依史载易手年份标出，边界为示意，每年取年底状况；归附而未设郡县的地方（如吕光西征后的西域）与直辖地同色，悬停时注明“臣属”。郡只标郡治，不画郡界，因为没有可靠的郡界资料；共 173 个郡国，已标 170 个，陈留国、清河国、济南郡待考。州界按西晋末的建置推算，走向参照《简明中国历史地图集》，仍是示意。政权、国号、都城依公开资料；陆地轮廓来自 Natural Earth；黄河取东汉以后故道。数据文件见 data/ 目录。</p>
     </details>
   </aside>
   <div class="grip pgrip" id="pgrip" role="separator" aria-orientation="horizontal" aria-label="拖动调整面板高度，双击恢复" tabindex="0"></div>
@@ -243,7 +243,7 @@ const MOUNT=[["秦　岭",107.8,33.75],["太行山",113.6,37.0],["祁连山",99.
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let EV={},P,PER,R,Z,C,LAND,PM,ZM,J=[],jpts=[],jedges=[],jLab=[];
-let W,H,pts=[],ptReg=[],ptZ=[],vor,edges=[],cellD=[],zhLab=[];
+let W,H,pts=[],ptReg=[],ptZ=[],vor,edges=[],cellD=[],zhLab=[],ZS=[];
 const anchors=new Map();
 let year=383,show={terr:true,zhou:true,city:true,jun:false,mist:true,gold:true},focus=null,T=d3.zoomIdentity,timer=null;
 const svg=d3.select('#map');
@@ -274,9 +274,9 @@ function layout(){
   for(let i=0;i<pts.length;i++)for(const j of vor.neighbors(i)){if(j<=i)continue;const s=new Set(polys[j].map(key));const sh=polys[i].filter(p=>s.has(key(p)));if(sh.length>=2)edges.push({i,j,d:`M${sh[0]}L${sh[1]}`})}
   cellD=pts.map((_,i)=>vor.renderCell(i));
   const outer=R.filter(r=>r.id.startsWith('x_')).flatMap(r=>r.seeds);
-  jpts=J.map(j=>proj([j.lon,j.lat])).concat(outer.map(s=>proj(s)));
+  const jz=J.map(j=>j.zhou).concat(ZS.map(s=>s[2]));jpts=J.map(j=>proj([j.lon,j.lat])).concat(ZS.map(s=>proj(s))).concat(outer.map(s=>proj(s)));
   const jv=d3.Delaunay.from(jpts).voronoi([-W,-H,2*W,2*H]);const jpol=jpts.map((_,i)=>jv.cellPolygon(i));jedges=[];
-  for(let i=0;i<J.length;i++)for(const k of jv.neighbors(i)){if(k<=i||k>=J.length)continue;const st=new Set(jpol[k].map(key));const sh=jpol[i].filter(q=>st.has(key(q)));if(sh.length>=2)jedges.push({i,j:k,d:`M${sh[0]}L${sh[1]}`,z:J[i].zhou!==J[k].zhou})}
+  for(let i=0;i<jz.length;i++)for(const k of jv.neighbors(i)){if(k<=i||k>=jz.length||jz[i]===jz[k]||jz[i]==='-'||jz[k]==='-')continue;const st=new Set(jpol[k].map(key));const sh=jpol[i].filter(q=>st.has(key(q)));if(sh.length>=2)jedges.push({i,j:k,d:`M${sh[0]}L${sh[1]}`})}
   const zs=new Map();J.forEach((j,i)=>{const o=zs.get(j.zhou)||{x:0,y:0,n:0};o.x+=jpts[i][0];o.y+=jpts[i][1];o.n++;zs.set(j.zhou,o)});
   zhLab=[...zs].map(([z,o])=>({t:ZM.get(z).replace('州',' 州'),xy:proj.invert([o.x/o.n,o.y/o.n])}));
   anchors.clear();
@@ -291,8 +291,7 @@ function layout(){
   const mg=svg.append('g').attr('id','mg');
   const cg=mg.append('g').attr('clip-path','url(#lc)');
   cellN=cg.append('g').attr('id','cells').selectAll('path').data(cellD).join('path').attr('d',d=>d).attr('class','cell none').nodes();prevOwn=[];
-  cg.append('g').attr('id','jb').style('display','none').selectAll('path').data(jedges).join('path').attr('class','jb').attr('d',e=>e.d);
-  cg.append('g').attr('id','zb').selectAll('path').data(jedges.filter(e=>e.z)).join('path').attr('class','zb').attr('d',e=>e.d);
+  cg.append('g').attr('id','zb').selectAll('path').data(jedges).join('path').attr('class','zb').attr('d',e=>e.d);
   cg.append('g').selectAll('path').data(RIVERS).join('path').attr('class','riv').attr('d',c=>gp({type:'LineString',coordinates:c}));
   cg.append('g').attr('id','pb');
   cg.append('g').selectAll('path').data(cellD).join('path').attr('class','hit').attr('d',d=>d)
@@ -389,7 +388,7 @@ function draw(anim){
 
   $('map').classList.toggle('dim',!!focus);
   d3.select('#pb').style('display',show.terr?null:'none').selectAll('path').data(edges.filter(e=>own[e.i]!==own[e.j]&&(own[e.i]||own[e.j])),e=>e.d).join('path').attr('class','pb').attr('d',e=>e.d);
-  d3.select('#zb').style('display',show.zhou?null:'none');d3.select('#jb').style('display',show.jun?null:'none');
+  d3.select('#zb').style('display',show.zhou?null:'none');
   overlay(anim);panel();
 }
 function overlay(anim){
@@ -461,7 +460,7 @@ function overlay(anim){
     zl.forEach((o,i)=>{o.off=occ.some(b=>hit(b,soft[i]))})}
   ov.selectAll('text.zh-lbl').style('visibility',o=>o.off?'hidden':null);
   const js=ov.selectAll('g.jp').data(jl,d=>d.j.id).join(en=>{const q=en.append('g').attr('class','jp');q.append('rect').attr('x',-3).attr('y',-3).attr('width',6).attr('height',6).attr('transform','rotate(45)');q.append('text').attr('dy',14);
-      q.on('pointermove',(e,d)=>tip(e,`<b>${esc(d.j.name)}</b>治 ${esc(d.j.seat)}${d.j.status==='weak'?'（约略位置）':''}<br>今 ${esc(d.j.modern)}<br><span style="color:var(--mute);font-size:12px">${esc(ZM.get(d.j.zhou))}　·　出处：维基百科</span>`)).on('pointerleave',hide);return q});
+      q.on('pointermove',(e,d)=>tip(e,`<b>${esc(d.j.name)}</b>治 ${esc(d.j.seat)}${d.j.status==='weak'?'（约略位置）':''}<br>今 ${esc(d.j.modern)}<br><span style="color:var(--mute);font-size:12px">${esc(ZM.get(d.j.zhou))}　·　出处：${d.j.source&&d.j.source.startsWith('http')?'维基百科':esc(d.j.source||'')}</span>`)).on('pointerleave',hide);return q});
   js.attr('transform',d=>`translate(${d.x},${d.y})`).classed('weak',d=>d.j.status==='weak').select('text').attr('dx',d=>d.dx).attr('dy',d=>d.dy).text(d=>d.n);
   const sel=ov.selectAll('g.ct').data(cs,d=>d.c[0]).join(en=>{const q=en.append('g').style('opacity',0);q.transition('fade').duration(anim?600:0).style('opacity',1);q.append('circle');q.append('text').attr('dy',4);
       q.on('pointermove',(e,d)=>tip(e,`<b>${esc(d.c[0])}</b>今${esc(d.c[1])}${d.cap?'　·　都城':''}`)).on('pointerleave',hide);return q},up=>up,ex=>ex.transition('fade').duration(anim?400:0).style('opacity',0).remove());
@@ -615,7 +614,7 @@ let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(R
 
 Promise.all(['polities','regions','zhou','cities','jun'].map(n=>fetch(`data/${n}.json`)).concat(fetch('data/land.geojson')).map(p=>p.then(r=>{if(!r.ok)throw new Error(r.url);return r.json()})).concat(fetch('data/events.json').then(r=>r.ok?r.json():{}).catch(()=>({}))))
 .then(([pj,rj,zj,cj,jj,land,ej])=>{J=jj.jun.filter(j=>j.lon!=null&&j.status!=='pending');
-  P=pj.polities;PER=pj.periphery;R=rj.regions;Z=zj.zhou;C=cj.cities;LAND=land;
+  P=pj.polities;PER=pj.periphery;R=rj.regions;Z=zj.zhou;ZS=zj.shape||[];C=cj.cities;LAND=land;
   EV=ej.events||{};PM=new Map(P.map(p=>[p.id,p]));ZM=new Map(Z.map(z=>[z.id,z.name]));
   try{const s=+localStorage.getItem('sl16-year');if(s>=Y0&&s<=Y1)year=s}catch(e){}
   const hd=window.claude?.hot?.data;if(hd&&hd.y)year=hd.y;

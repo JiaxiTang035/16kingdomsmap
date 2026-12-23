@@ -6,11 +6,12 @@
     python3 -m http.server   # 然后打开 http://localhost:8000
 
 ## 数据
-- `data/polities.json`：政权（起止年、都城及迁都年份、颜色、是否属十六国）、周边势力标注。
-- `data/regions.json`：约 50 个地理区块。`seeds` 是代表点，页面据此生成 Voronoi 区块并裁到陆地；`tl` 是归属时间线 `[起始年, 政权id|null]`。
-- `data/zhou.json`：州名表；州界由 regions.json 每个代表点的 `zhou` 字段拼出（西晋末建置为基准）。
+- `data/polities.json`：政权（起止年、都城及迁都年份、颜色、是否属十六国、年号 `nianhao`）、周边势力标注。
+- `data/regions.json`：约 60 个地理区块。`seeds` 是代表点，页面据此生成 Voronoi 区块并裁到陆地；`tl` 是归属时间线 `[起始年, 政权id|null]`，每年取年底状况；可带第三项 `"臣属"`，表示只是归附、未设郡县（如 382–396 年的西域），地图上与直辖地同色。
+- `data/events.json`：逐年大事。`t` 标题，`d` 说明，`r` 是这件事引起归属变化的区块 id，右侧面板据此写出“哪块地从谁到谁”。改 `tl` 的年份时这里要一起改。
+- `data/zhou.json`：州名表；州界由郡治点和 `shape` 里的辅助点推算（西晋末建置为基准，走向参照《简明中国历史地图集》），仍是示意。
 - `data/cities.json`：重要城市古今对照与显示级别。
-- `data/jun.json`：西晋太康前后 172 个郡国。郡名、郡治据维基百科《晋朝行政区划》；`modern` 是出处条目原文所写的今地，`source` 为出处链接；坐标取自维基数据中该现代地名的坐标（县级驻地或市中心，不是古城址实测位置）。`status`：`ok` 出处直接写明，`weak` 只给范围或间接对应，`pending` 未查到可靠出处（不上图），`nocoord` 今地已知但无坐标。州界、郡界由郡治点生成。
+- `data/jun.json`：西晋太康前后 173 个郡国。郡名、郡治据维基百科《晋朝行政区划》；`modern` 是出处条目原文所写的今地，`source` 为出处链接；坐标取自维基数据中该现代地名的坐标（县级驻地或市中心，不是古城址实测位置）。`status`：`ok` 出处直接写明，`weak` 只给范围或间接对应，`pending` 未查到可靠出处（不上图），`nocoord` 今地已知但无坐标。只标郡治，不画郡界。
 - `research/`：查证脚本与中间结果（从中文维基批量读取条目原文、摘出含“今”的句子），便于复核。
 - `data/land.geojson`：Natural Earth 1:50m 陆地轮廓（公共领域）。
 
@@ -23,9 +24,9 @@
 
 `geo/` 里是由数据生成的经纬度 GeoJSON（WGS84，RFC 7946），可以直接叠在 OpenFreeMap 等底图上：
 
-- `geo/territories.geojson`：疆域。每个要素是一个政权在一段年份里的疆域，属性 `polity`、`name`、`color`、`sixteen`、`from`、`to`。
+- `geo/territories.geojson`：疆域。每个要素是一个政权在一段年份里的疆域，属性 `polity`、`name`、`color`、`sixteen`、`from`、`to`、`vassal`（是否仅为臣属）。
 - `geo/zhou.geojson`：西晋末州界（多边形，属性 `zhou`、`name`）。
-- `geo/jun_seats.geojson`、`geo/jun_areas.geojson`：郡治点与郡区块（属性含今地与出处）。
+- `geo/jun_seats.geojson`：郡治点（属性含今地与出处）。没有可靠的郡界资料，所以不提供郡界。
 - `geo/cities.geojson`：城市点，属性 `name`（古名）、`modern`（今地）、`rank`、`capital_of`（`[{polity, from, to}]`）。
 
 ```js
