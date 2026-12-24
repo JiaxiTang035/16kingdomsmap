@@ -29,7 +29,7 @@ fs.writeFileSync(path.join(dir,'geo/territories.geojson'),JSON.stringify({type:'
 const J=rd('jun.json').jun.filter(j=>j.lon!=null&&j.status!=='pending');
 const ZO=rd('zhou_own.json');
 const zat=(c,y)=>{let n=-1;for(let m=0;m<c.length&&c[m]<=y;m+=2)n=c[m+1];return n};
-fs.writeFileSync(path.join(dir,'geo/jun_seats.geojson'),JSON.stringify({type:'FeatureCollection',features:J.map(j=>({type:'Feature',properties:{id:j.id,name:j.name,seat:j.seat,zhou:j.zhou,modern:j.modern,status:j.status,source:j.source,coord_from:j.coord_from},geometry:{type:'Point',coordinates:[j.lon,j.lat]}}))}));
+fs.writeFileSync(path.join(dir,'geo/jun_seats.geojson'),JSON.stringify({type:'FeatureCollection',features:J.map(j=>({type:'Feature',properties:{id:j.id,name:j.name,seat:j.seat,zhou:j.zhou,modern:j.modern,status:j.status,source:j.source,coord_from:j.coord_from,from:j.from??Y0,to:j.to??Y1,...(j.gone?{gone:j.gone}:{}),...(j.note?{note:j.note}:{})},geometry:{type:'Point',coordinates:[j.lon,j.lat]}}))}));
 const zf=[],cut=new Map();
 ZO.names.forEach((k,n)=>{const [polity,name]=k.split('|');let prev='',from=Y0;
   for(let y=Y0;y<=Y1+1;y++){const s=y>Y1?'end':ZO.cells.map((c,i)=>zat(c,y)===n?i:-1).filter(i=>i>=0).join(',');if(s===prev)continue;

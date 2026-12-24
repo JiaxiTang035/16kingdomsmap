@@ -526,7 +526,7 @@ function overlay(anim){
   for(const o of cs)if(!o.cap&&cityOn(o)){const L=cityBox(o,true);o.left=!cityOn(o,true)&&!cs.some(q=>q!==o&&(hit(cityBox(q,q.left),L)||hit({x0:q.xy[0]-6,x1:q.xy[0]+6,y0:q.xy[1]-6,y1:q.xy[1]+6},L)))}
   const cityHid=o=>!o.cap&&cityOn(o,o.left);
   const jl=[];if(show.jun){
-    const vis=J.map((j,i)=>({j,xy:T.apply(jpts[i])})).filter(({xy:[x,y]})=>x>-20&&y>-20&&x<W+20&&y<H+20);
+    const vis=J.map((j,i)=>({j,xy:T.apply(jpts[i])})).filter(({j,xy:[x,y]})=>(j.from||0)<=year&&(j.to||999)>=year&&!(j.gone&&j.gone[0]<=year&&year<=j.gone[1])&&x>-20&&y>-20&&x<W+20&&y<H+20);
     // 郡的标记和城市、和别的郡挨得太近时，往外挪几个像素，不叠在一起
     const own0=vis.map(v=>v.xy);vis.forEach((v,i)=>{v.xy=[v.xy[0],v.xy[1]]});
     for(let it=0;it<12;it++){let mv=false;
@@ -553,7 +553,7 @@ function overlay(anim){
     zl.forEach((o,i)=>{o.off=occ.some(b=>hit(b,soft[i]))})}
   ov.selectAll('text.zh-lbl').style('visibility',o=>o.off?'hidden':null);
   const js=ov.selectAll('g.jp').data(jl,d=>d.j.id).join(en=>{const q=en.append('g').attr('class','jp');q.append('rect').attr('x',-3).attr('y',-3).attr('width',6).attr('height',6).attr('transform','rotate(45)');q.append('text').attr('dy',14);
-      q.on('pointermove',(e,d)=>tip(e,`<b>${esc(d.j.name)}</b>治 ${esc(d.j.seat)}${d.j.status==='weak'?'（约略位置）':''}<br>今 ${esc(d.j.modern)}<br><span style="color:var(--mute);font-size:12px">${esc(ZM.get(d.j.zhou))}　·　出处：${d.j.source&&d.j.source.startsWith('http')?'维基百科':esc(d.j.source||'')}</span>`)).on('pointerleave',hide);return q});
+      q.on('pointermove',(e,d)=>tip(e,`<b>${esc(d.j.name)}</b>${d.j.seat?'治 '+esc(d.j.seat):'治所位置'}${d.j.status==='weak'?'（约略位置）':''}<br>今 ${esc(d.j.modern)}<br><span style="color:var(--mute);font-size:12px">${esc(ZM.get(d.j.zhou))}　·　出处：${d.j.source&&d.j.source.startsWith('http')?'维基百科':esc(d.j.source||'')}</span>`)).on('pointerleave',hide);return q});
   js.attr('transform',d=>`translate(${d.x},${d.y})`).classed('weak',d=>d.j.status==='weak').select('text').attr('dx',d=>d.dx).attr('dy',d=>d.dy).text(d=>d.n);
   const sel=ov.selectAll('g.ct').data(cs,d=>d.c[0]).join(en=>{const q=en.append('g').style('opacity',0);q.transition('fade').duration(anim?600:0).style('opacity',1);q.append('circle');q.append('text').attr('dy',4);
       q.on('pointermove',(e,d)=>tip(e,`<b>${esc(d.c[0])}</b>今${esc(d.c[1])}${d.cap?'　·　都城':''}`)).on('pointerleave',hide);return q},up=>up,ex=>ex.transition('fade').duration(anim?400:0).style('opacity',0).remove());
