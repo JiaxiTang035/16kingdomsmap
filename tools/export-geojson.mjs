@@ -45,6 +45,6 @@ for(const p of P){let last=null;for(let y=Math.max(Y0,p.ctrl||p.start);y<=Math.m
   const n=c&&c[1]&&(own(R[reg[D0.find(...proj([c[2],c[3]]))]],y)||'').split('|')[0]===p.id?c[1].replace(/（.*/,''):null;
   if(n&&last&&last.n===n&&last.o.to===y-1){last.o.to=y;continue}
   if(n){const o={polity:p.id,from:y,to:y};(caps[n]??=[]).push(o);last={n,o}}}}
-fs.writeFileSync(path.join(dir,'geo/cities.geojson'),JSON.stringify({type:'FeatureCollection',features:C.map(([n,m,x,y,r])=>({type:'Feature',properties:{name:n,modern:m,rank:r,capital_of:caps[n]||[]},geometry:{type:'Point',coordinates:[x,y]}}))}));
+fs.writeFileSync(path.join(dir,'geo/cities.geojson'),JSON.stringify({type:'FeatureCollection',features:C.map(([n,m,x,y,r,f])=>({type:'Feature',properties:{name:n,modern:m,rank:r,...(f?{from:f}:{}),capital_of:caps[n]||[]},geometry:{type:'Point',coordinates:[x,y]}}))}));
 for(const f of ['territories','zhou','jun_seats','cities'])console.log(f,(fs.statSync(path.join(dir,`geo/${f}.geojson`)).size/1024).toFixed(0)+'KB');
 console.log('territory features',feats.length);
