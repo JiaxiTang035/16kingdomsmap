@@ -186,6 +186,22 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
  .layers{top:66px;left:12px;right:auto}
  .layers button{padding:0 8px;letter-spacing:.15em}.zoom{left:auto;right:6px;top:31svh}
 }
+.layers.layers{z-index:5}.zoom #reset{display:grid;place-items:center}
+.find{position:relative;z-index:1;width:150px;margin-right:4px}
+.find .fi{position:relative;border-bottom:1px solid var(--ink)}
+.find svg{position:absolute;left:4px;top:50%;width:15px;height:15px;margin-top:-7.5px;fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;pointer-events:none}
+.layers .find .fi button{min-height:0;padding:0;border:0;letter-spacing:0}.find input{-webkit-appearance:none;appearance:none;width:100%;height:44px;padding:0 34px 0 29px;display:block;border:0;border-radius:0;background:none;color:var(--ink);font:300 13px var(--sans);letter-spacing:.3em;outline:none}
+.find input::placeholder{color:var(--ink);opacity:1}.find input::-webkit-search-cancel-button{display:none}
+#fx0{position:absolute;right:0;top:0;width:36px;height:44px;color:var(--mute);font-size:16px}#fx0:hover{color:var(--ink)}#fx0[hidden]{display:none}
+#fl{list-style:none;z-index:2;position:absolute;left:0;top:50px;margin:0;padding:4px 0;width:264px;max-height:324px;overflow:auto;background:rgba(10,13,12,.96);border:1px solid var(--faint);scrollbar-width:thin}#fl[hidden]{display:none}
+#fl li{padding:7px 14px;min-height:40px;cursor:pointer;font-size:12px;line-height:1.5;color:var(--mute)}#fl li b{font:500 14px var(--serif);letter-spacing:.1em;color:var(--ink);margin-right:10px}
+#fl li[aria-selected=true]{background:rgba(236,230,218,.09)}#fl li.no{cursor:default}
+#fnd{pointer-events:none}#ov .und2{visibility:hidden}
+#fnd text{font:500 15px var(--serif);letter-spacing:.1em;paint-order:stroke;stroke:rgba(15,19,18,.75);stroke-width:4px;fill:#fff3d6}#fnd circle{fill:#e07a5f;stroke:rgba(15,19,18,.7);stroke-width:1.5}
+#fnd .w{fill:#8fc1d6}#fnd .m{fill:#dcb866}#fnd path{fill:rgba(233,213,166,.55);animation:fzb 2.4s ease-in-out infinite}#fnd text.z{text-anchor:middle}
+#fnd circle.rp{fill:none;stroke:#fff3d6;stroke-width:1.6;transform-box:fill-box;transform-origin:center;animation:frp 2.2s ease-out infinite}@keyframes frp{from{transform:scale(.6);opacity:1}to{transform:scale(2.6);opacity:0}}@keyframes fzb{50%{opacity:.45}}
+@media(max-width:900px){.layers{right:12px}.find{position:absolute;top:-54px;right:2px;width:140px;margin:0}.find+.sep{display:none}.find input{height:40px;font-size:16px;letter-spacing:.15em;padding:0 32px 0 28px}#fx0{width:34px}#fl{left:auto;right:0;top:42px;max-height:264px}#fl li{min-height:44px}}
+@media(min-width:901px) and (max-width:1060px){.find{width:112px}}
 @media(max-width:600px){:root{--gd:84px}.rlf{position:absolute;left:0;top:40px;white-space:nowrap}.rlf input{margin:0 12px 0 4px}}
 </style>
 <div class="app">
@@ -200,7 +216,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
   </div>
   <div class="brand"><h1>十六国</h1><p>公元三〇四 — 四三九年</p></div>
   <nav class="layers" id="layers" aria-label="图层">
-    <button id="reset" data-x="1">全览</button><span class="sep"></span>
+    <div class="find" id="find" role="search"><div class="fi"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5"/><path d="M10.6 10.6L15 15"/></svg><input id="fq" type="search" placeholder="查地名" aria-label="查地名，古名今名都可以" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="fl" aria-autocomplete="list"><button id="fx0" aria-label="清除" hidden>×</button></div><ul id="fl" role="listbox" aria-label="查到的地名" hidden></ul></div><span class="sep"></span>
     <button data-k="terr" aria-pressed="true">疆域</button>
     <button data-k="zhou" aria-pressed="true">州界</button>
     <button data-k="city" aria-pressed="true">城市</button>
@@ -209,7 +225,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
     <button data-k="mist" aria-pressed="true">云雾</button>
     <button data-k="gold" aria-pressed="true">金箔</button>
   </nav>
-  <div class="zoom"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="缩小">−</button></div>
+  <div class="zoom"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="缩小">−</button><button id="reset" aria-label="全览，回到整张地图" title="全览"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button></div>
   <aside class="panel" id="panel">
     <div class="yrow">
       <div id="yr">383<small>年</small></div>
@@ -229,7 +245,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
     <h2>大事件</h2>
     <ul class="ev" id="ev"></ul>
     <details class="note"><summary>疆域为示意 · 关于数据</summary>
-      <p>疆域按 115 个地理区块、依史载易手年份标出，边界为示意，每年取年底状况，红点是年底还在本国手里的都城；327、366、382、395、409 五年和《简明中国历史地图集》的分图对照过，史书和地图集不一致时以史书为准，史书没写年份的在大事件里注明是推定；代和北魏往北到哪里，《资治通鉴》只说“北尽沙漠”，这里照 409 年分图画到今天中蒙边境一带；大事件里的“原文”摘自《资治通鉴》和《晋书》，由繁体转成简体，省略号是删节的地方，没找到同年原文的几条不附；归附而未设郡县的地方（如吕光西征后的西域）与直辖地同色，悬停时注明“臣属”。郡只标郡治，不画郡界，因为没有可靠的郡界资料；共 241 个郡国，包括十六国时期新设或西晋后来增置的 69 个（不全）。国界和州界的具体走向史书没有记载，这里让它们顺着山脊和河流走，只是示意。州名和州界按年份、按政权变化：州名和州治据《晋书·地理志》《宋书·州郡志》《魏书·地形志》和《资治通鉴》，并和《简明中国历史地图集》四年分图对照；哪个州管哪些郡，史书没有写全，按州治推定，走向是示意。悬停时没写州治的，是没有查到治所，或者只是沿用西晋的旧州名。州名前带“侨”字的，是借用某州旧名、却不在本州旧地的州；东晋寄在江淮、襄阳、汉中一带的侨州没有实土，只标名字，不画界，寄在江北的几州位置是示意。灰色地块是当时自立、不在所列政权里的地方势力。点一下大事件，发生的地方会在地图上闪动：蓝色是水边，金色是山，红色是城市。野战的位置多是大概；参合陂在哪里有争议，这里标在岱海一带。政权、国号、都城依公开资料；郡名和郡治今地据中文维基百科（CC BY-SA 4.0），查不到的参照《晋书·地理志》和《简明中国历史地图集》；坐标多取自维基数据，其中 93 个按地图集量取，另有 40 个按今地或地图集大致标出，都是近似位置；大事件参考《资治通鉴》《晋书》和维基百科，文字自行整理；陆地轮廓与河流走向来自 Natural Earth，山形据 AWS Terrain Tiles 公开高程数据（SRTM、GMTED2010、ETOPO1）绘制，都是今天的地形；黄河取东汉以后故道。湖名、水名参照《水经注》和《资治通鉴》；湖泊是今天的形状，虚线圈的（巨野泽、居延泽、猪野泽、圃田泽、芍陂）已消失或大变，只示意位置；泗水下游与淝水为示意；部分河湖 © OpenStreetMap contributors（ODbL）。数据文件见 data/ 目录。</p>
+      <p>疆域按 117 个地理区块、依史载易手年份标出，边界为示意，每年取年底状况，红点是年底还在本国手里的都城；327、366、382、395、409 五年和《简明中国历史地图集》的分图对照过，史书和地图集不一致时以史书为准，史书没写年份的在大事件里注明是推定；代和北魏往北到哪里，《资治通鉴》只说“北尽沙漠”，这里照 409 年分图画到今天中蒙边境一带；大事件里的“原文”摘自《资治通鉴》和《晋书》，由繁体转成简体，省略号是删节的地方，没找到同年原文的几条不附；归附而未设郡县的地方（如吕光西征后的西域）与直辖地同色，悬停时注明“臣属”。郡只标郡治，不画郡界，因为没有可靠的郡界资料；共 241 个郡国，包括十六国时期新设或西晋后来增置的 69 个（不全）。国界和州界的具体走向史书没有记载，这里让它们顺着山脊和河流走，只是示意。州名和州界按年份、按政权变化：州名和州治据《晋书·地理志》《宋书·州郡志》《魏书·地形志》和《资治通鉴》，并和《简明中国历史地图集》四年分图对照；哪个州管哪些郡，史书没有写全，按州治推定，走向是示意。悬停时没写州治的，是没有查到治所，或者只是沿用西晋的旧州名。州名前带“侨”字的，是借用某州旧名、却不在本州旧地的州；东晋寄在江淮、襄阳、汉中一带的侨州没有实土，只标名字，不画界，寄在江北的几州位置是示意。灰色地块是当时自立、不在所列政权里的地方势力。点一下大事件，发生的地方会在地图上闪动：蓝色是水边，金色是山，红色是城市。野战的位置多是大概；参合陂在哪里有争议，这里标在岱海一带。政权、国号、都城依公开资料；郡名和郡治今地据中文维基百科（CC BY-SA 4.0），查不到的参照《晋书·地理志》和《简明中国历史地图集》；坐标多取自维基数据，其中 93 个按地图集量取，另有 40 个按今地或地图集大致标出，都是近似位置；大事件参考《资治通鉴》《晋书》和维基百科，文字自行整理；陆地轮廓与河流走向来自 Natural Earth，山形据 AWS Terrain Tiles 公开高程数据（SRTM、GMTED2010、ETOPO1）绘制，都是今天的地形；黄河取东汉以后故道。湖名、水名参照《水经注》和《资治通鉴》；湖泊是今天的形状，虚线圈的（巨野泽、居延泽、猪野泽、圃田泽、芍陂）已消失或大变，只示意位置；泗水下游与淝水为示意；部分河湖 © OpenStreetMap contributors（ODbL）。数据文件见 data/ 目录。</p>
     </details>
   </aside>
   <div class="grip pgrip" id="pgrip" role="separator" aria-orientation="horizontal" aria-label="拖动调整面板高度，双击恢复" tabindex="0"></div>
@@ -463,6 +479,53 @@ function mark(li){if(li===marked)return;unmark();const [k,id,yy]=li.dataset.at.s
   const bs=[...g.node().querySelectorAll('text,.pin,.ring')].map(n=>n.getBoundingClientRect());
   document.querySelectorAll('#ov text').forEach(n=>{if(!n.textContent)return;const a=n.getBoundingClientRect();if(bs.some(b=>a.left<b.right&&a.right>b.left&&a.top+2<b.bottom&&a.bottom-2>b.top))n.classList.add('under')})}
 
+// 查地名：古名、今地、郡治、州、山水都能查，选中后在图上亮起来，直到清除或换一个
+const T2S='並并來来侖仑僅仅儀仪兗兖內内別别區区厭厌厲厉參参吳吴呂吕國国圍围堅坚場场壺壶壽寿學学寧宁寶宝將将尋寻屬属峯峰島岛崍崃崢峥嶸嵘嶺岭嶽岳帶带幹干庫库廢废廣广廩廪廬庐張张彌弥復复恆恒慶庆懷怀揚扬撫抚數数於于晉晋會会東东棗枣楊杨業业樂乐橋桥橫横歷历沒没涇泾涼凉淨净渾浑溫温滎荥漁渔漢汉漣涟潁颍澆浇澗涧澤泽濟济濰潍瀘泸灣湾為为烏乌無无煙烟營营爲为爾尔獻献環环甌瓯畢毕盧卢碼码祿禄稱称積积節节範范納纳紹绍統统綿绵編编縣县義义肅肃臨临臺台興兴茲兹荊荆莊庄華华萊莱萬万葉叶蒼苍蓋盖蔥葱薊蓟藍蓝蘆芦蘇苏蘭兰衛卫衞卫裏里裡里許许說说説说譙谯譚谭豐丰豬猪貴贵賀贺賓宾贛赣趙赵車车輝辉辯辩農农連连遊游遠远遼辽邊边鄉乡鄒邹鄖郧鄭郑鄲郸鄴邺鉅巨銅铜錢钱錦锦鍾钟鎮镇長长門门開开閏闰間间閬阆闐阗關关陝陕陰阴陳陈陸陆陽阳隨随隴陇隸隶離离雲云靈灵靜静韋韦項项順顺須须頓顿頭头額额風风馬马馮冯驛驿鬱郁魚鱼魯鲁鮮鲜鳥鸟鳳凤鹹咸鹽盐麗丽黃黄黨党齊齐龍龙龜龟';  // 输入繁体也能查：一繁一简成对写
+let FD=null,FT=null,found=null,fhits=[],fsel=0;
+const yrs=I=>I.map(([a,b])=>a===b?a+' 年':b>=Y1?a+' 年起':a<=Y0?b+' 年以前':a+'–'+b+' 年').join('、');
+function findData(){FD=[];FT=new Map();const near=(a,b)=>Math.hypot((a[0]-b[0])*.82,a[1]-b[1])<.3,has=(n,ll)=>FD.some(o=>o.n===n&&(!ll||near(o.ll,ll)));
+  for(let i=0;i<T2S.length;i+=2)FT.set(T2S[i],T2S[i+1]);
+  for(const c of C)if(!J.some(j=>j.name===c[0]))FD.push({n:c[0],k:'城',ll:[c[2],c[3]],now:c[1],Y:[[c[5]||Y0,Y1]]});
+  for(const j of J){const a=j.from||Y0,b=Math.min(j.to||Y1,Y1),g=j.gone;FD.push({n:j.name,k:'郡',ll:[j.lon,j.lat],now:j.modern,seat:j.seat,Y:(g?[[a,g[0]-1],[g[1]+1,b]]:[[a,b]]).filter(([a,b])=>b>=a)})}
+  for(const n in PLX)if(!has(n))FD.push({n,k:'地',ll:PLX[n],Y:[[Y0,Y1]]});
+  for(const [k,A] of [['山',MOUNT],['水',WATER],['湖',LAKE]])for(const [n,,ps] of A)FD.push({n:n.replace(/　/g,''),k,ll:ps[0],Y:[[Y0,Y1]]});
+  const E=new Map();for(const y in EV)for(const e of EV[y])for(const [n,lo,la,t] of e.b||[]){const q=E.get(n);if(!q)E.set(n,{n,k:t===1?'水':t===2?'山':'地',ll:[lo,la],ev:[+y],Y:[[Y0,Y1]]});else if(!q.ev.includes(+y))q.ev.push(+y)}
+  for(const o of E.values())if(!has(o.n,o.ll))FD.push(o);
+  for(const r of R)for(const g of r.name.match(/[^、（]+(（[^）]*）)?/g)){const m=g.match(/^([^（]+)(（([^）]*)）)?$/);for(const n of [m[1],...(m[3]||'').split('、')])if(n&&!FD.some(o=>o.n===n||o.n===n+'郡'||o.n===n+'国'))FD.push({n,k:'地',ll:r.seeds[0],Y:[[Y0,Y1]],area:true})}
+  // 州跟着政权和年份走：把每块地的记录并成“哪几年有这个州”
+  const zy=new Map();(ZO.cells||[]).forEach(c=>{for(let m=0;m<c.length;m+=2)if(c[m+1]>=0){const s=zy.get(c[m+1])||zy.set(c[m+1],new Set()).get(c[m+1]);for(let y=c[m];y<(m+2<c.length?c[m+2]:Y1+1);y++)s.add(y)}});
+  for(const [i,s] of zy){const id=ZO.names[i],[p,n]=id.split('|'),Y=[];for(const y of [...s].sort((a,b)=>a-b)){const l=Y[Y.length-1];if(l&&l[1]===y-1)l[1]=y;else Y.push([y,y])}FD.push({n,k:'州',z:id,own:short(PM.get(p).name),Y})}
+  for(const q of ZO.qiao||[])FD.push({n:q[1],k:'州',ll:[q[2],q[3]],own:short(PM.get(q[0].split('|')[0]).name),Y:q[4]})}
+const inY=(o,y)=>o.Y.some(([a,b])=>y>=a&&y<=b);
+const nearY=o=>{let r=null,d=1e9;for(const [a,b] of o.Y)for(const v of [a,b])if(Math.abs(v-year)<d){d=Math.abs(v-year);r=v}return r};
+// 今地：先把省名拿掉再比，免得“西安”查出“江西安福”；正好是那座城的排在前面
+const nowHit=(t,q)=>{const m=t.match(/^(黑龙江|内蒙古|..)(省|自治区)?/),r=m?t.slice(m[0].length):t,z=q.replace(/[市县]$/,'');if(!t)return 9;return r===q||r===z?1.2:t.startsWith(q)||t===q?6:r.startsWith(z)||r.includes('市'+z)||q.length>1&&r.includes(q)?5:9};
+function findQ(q){if(!FD)findData();q=[...q.replace(/\s/g,'')].map(c=>FT.get(c)||c).join('');if(!q)return [];const out=[];
+  for(const o of FD){const s0=(o.seat||'').replace(/县$/,''),w=o.n===q?0:o.n.startsWith(q)?1:o.n.includes(q)?2:s0&&(s0===q||o.seat===q)?3:s0.startsWith(q)&&q.length>1?4:nowHit(o.now||'',q);if(w<9)out.push([w+(inY(o,year)?0:.5),o])}
+  return out.sort((a,b)=>a[0]-b[0]||'城郡州地山水湖'.indexOf(a[1].k)-'城郡州地山水湖'.indexOf(b[1].k)).map(x=>x[1]).slice(0,30)}
+function findSub(o){const t=[];if(o.k==='州')t.push(o.own);if(o.now)t.push('今 '+o.now);else if(o.ev)t.push('见 '+o.ev.slice(0,3).join('、')+' 年大事件');else if(o.k!=='州')t.push({山:'山',水:'水',湖:'湖泽',地:'地名'}[o.k]);
+  if(!inY(o,year)||o.k==='州')t.push(yrs(o.Y));return t.join('　')}
+function findList(){const q=$('fq').value.trim(),l=$('fl');$('fx0').hidden=!q&&!found;fhits=findQ(q);fsel=0;
+  l.innerHTML=fhits.map((o,i)=>`<li role="option" id="fo${i}" data-i="${i}" aria-selected="${!i}"><b>${esc(o.n)}</b>${esc(findSub(o))}</li>`).join('')||'<li class="no">没查到这个地名</li>';l.scrollTop=0;findOpen(!!q)}
+function findOpen(v){$('fl').hidden=!v;const q=$('fq');q.setAttribute('aria-expanded',v);v&&fhits.length?q.setAttribute('aria-activedescendant','fo'+fsel):q.removeAttribute('aria-activedescendant')}
+function findGo(o){found=o;$('fq').value=o.n;$('fx0').hidden=false;findOpen(false);$('fq').blur();unmark();stop();
+  if(!inY(o,year))setYear(nearY(o));else overlay();  // 那一年还没有这个地方，就跳到最近的有它的年份
+  if(W<=900&&$('box').getBoundingClientRect().bottom<200)scrollTo({top:0,behavior:'smooth'});
+  const p=findAt(o);if(!p)return;const [x,y]=T.apply(p),X0=W>900?90:20,X1=W>900?W-380:W-60,Y0=W>900?90:160,Y1=W>900?H-$('dock').offsetHeight-20:H-30-Math.max(0,(gh||0)-GH0());
+  if(x<X0||x>X1||y<Y0||y>Y1)svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate((X0+X1)/2-p[0]*T.k,(Y0+Y1)/2-p[1]*T.k).scale(T.k))}
+function findCells(o){return zk.map((z,i)=>z===o.z?i:-1).filter(i=>i>=0)}
+function findAt(o){if(!o.z)return proj(o.ll);const m=findCells(o);if(!m.length)return null;const cx=d3.mean(m,i=>pts[i][0]),cy=d3.mean(m,i=>pts[i][1]);return pts[d3.least(m,i=>(pts[i][0]-cx)**2+(pts[i][1]-cy)**2)]}
+function drawFind(){document.querySelectorAll('#ov .und2').forEach(n=>n.classList.remove('und2'));let g=svg.select('#fnd');
+  const p=found&&inY(found,year)?findAt(found):null;if(!p){g.remove();return}
+  if(g.empty())g=svg.append('g').attr('id','fnd');g.selectAll('*').remove();const [x,y]=T.apply(p),c={水:'w',湖:'w',山:'m'}[found.k]||null;
+  if(found.z)g.append('g').attr('transform',T).append('g').attr('clip-path','url(#lc)').selectAll('path').data(findCells(found)).join('path').attr('d',i=>cellD[i]);
+  else if(!found.area)g.append('circle').attr('class','rp').attr('cx',x).attr('cy',y).attr('r',10),g.append('circle').attr('class','pt '+(c||'')).attr('cx',x).attr('cy',y).attr('r',6);
+  const w=found.n.length*16.5,mid=found.z||found.area,left=!mid&&x+12+w>(W>900?W-366:W-6);
+  g.append('text').attr('class',mid?'z':null).attr('x',mid?x:left?x-11:x+11).attr('y',y+5).attr('text-anchor',left?'end':null).text(found.n);
+  const b=[...g.node().querySelectorAll('text,.pt')].map(n=>n.getBoundingClientRect());
+  document.querySelectorAll('#ov text').forEach(n=>{if(!n.textContent)return;const a=n.getBoundingClientRect();if(b.some(b=>a.left<b.right&&a.right>b.left&&a.top+2<b.bottom&&a.bottom-2>b.top))n.classList.add('und2')})}
+function findClear(){found=null;$('fq').value='';fhits=[];$('fx0').hidden=true;findOpen(false);drawFind()}
+
 let own=[],lok=[],prevOwn=[],prevLok=[],cellN=[],prevFocus=null,lastPanel='';
 function draw(anim){
   const y=year;own=ptReg.map(ri=>ownerAt(R[ri],y));lok=ptReg.map((ri,i)=>own[i]||(l=>l?'~'+l[2]:null)(locAt(R[ri],y)));zhYear(y);
@@ -580,6 +643,7 @@ function overlay(anim){
     for(const lev of [1,2,3])if(lev<=lv)for(const [t,A] of [['m',MOUNT],['l',LAKE],['w',WATER]])for(const [n,l,ps] of A){if(l!==lev)continue;const w=n.replace('　',' ').length*(t==='m'?8.5:7)+3;
       for(const ll of ps){const [x,y0]=at(ll),yy=y0+(t==='w'?-5:4);if(x<w||x>W-w||yy<14||yy>H-4)continue;const b={x0:x-w,x1:x+w,y0:yy-11,y1:yy+3};if(B.some(q=>hit(q,b)))continue;B.push(b);nm.push({n,t,x,y:yy});break}}}
   ov.selectAll('text.nm-lbl').data(nm,d=>d.n).join('text').attr('class',d=>'nm-lbl '+d.t).attr('x',d=>d.x).attr('y',d=>d.y).text(d=>d.n);
+  drawFind();
   if(marked&&marked.isConnected){const li=marked;unmark();mark(li)}
 }
 function panel(){
@@ -715,6 +779,17 @@ try{if(localStorage.getItem('sl16-nm')==='1'){show.nm=true;document.querySelecto
 $('reset').onclick=()=>svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity);
 $('zin').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.6);
 $('zout').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1/1.6);
+{const q=$('fq'),l=$('fl');let ime=false;
+  q.addEventListener('compositionstart',()=>ime=true);q.addEventListener('compositionend',()=>{ime=false;R&&findList()});
+  q.addEventListener('input',()=>{if(!ime&&R){if(!q.value.trim()&&found)findClear();else findList()}});
+  q.addEventListener('focus',()=>{if(R&&q.value.trim()&&!found)findList();else if(found)q.select()});
+  q.addEventListener('keydown',e=>{if(ime||e.isComposing)return;if(e.key==='Escape')return findClear();
+    if((e.key==='ArrowDown'||e.key==='ArrowUp')&&fhits.length&&!l.hidden){e.preventDefault();fsel=(fsel+(e.key==='ArrowDown'?1:-1)+fhits.length)%fhits.length;[...l.children].forEach((n,i)=>n.setAttribute('aria-selected',i===fsel));l.children[fsel].scrollIntoView({block:'nearest'});findOpen(true)}
+    if(e.key==='Enter'&&fhits[fsel]&&!l.hidden){e.preventDefault();findGo(fhits[fsel])}});
+  l.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')e.preventDefault()});
+  l.addEventListener('click',e=>{const n=e.target.closest('li[data-i]');if(n)findGo(fhits[+n.dataset.i])});
+  $('fx0').onclick=()=>{findClear();q.focus()};
+  document.addEventListener('pointerdown',e=>{if(!$('find').contains(e.target))findOpen(false)})}
 // 右侧面板的底边跟着时间轴走，不会叠上去；拖底边的把手可以再收短，双击恢复
 new ResizeObserver(()=>document.documentElement.style.setProperty('--dockb',$('dock').offsetHeight+'px')).observe($('dock'));
 {const g=$('pgrip'),pn=$('panel');let y0=0,h0=0,drag=false;
