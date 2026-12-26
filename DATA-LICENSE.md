@@ -9,6 +9,7 @@
 | `data/border.json` | 用公开高程数据和上面的河流推算 | 按 ODbL 1.0，© OpenStreetMap contributors |
 | `data/relief.webp` | AWS Terrain Tiles（Mapzen），含 SRTM、GMTED2010、ETOPO1 | 公开数据，使用时请注明来源 |
 | `data/jun.json`、`geo/jun_seats.geojson` | 郡名、郡治和今地摘自或概括自中文维基百科，每条附条目链接；坐标多取自维基数据（CC0），另有 92 条按《简明中国历史地图集》量取、43 条大致标出，都是近似位置 | 今地说明按 CC BY-SA 4.0 |
+| `database/sixteen_kingdoms.sqlite` | 史书原文来源同 `data/events.json`（见下），其余为自行整理 | 《资治通鉴》原文的点校部分按 CC BY-SA 4.0，自行整理部分按 MIT |
 | `lib/d3.min.js` | d3 7.9.0 | ISC，见 `lib/LICENSES.txt` |
 | `lib/serif.woff2`、`lib/sans.woff2` | Noto Serif SC、Noto Sans SC 子集 | SIL OFL 1.1，见 `lib/LICENSES.txt` |
 
