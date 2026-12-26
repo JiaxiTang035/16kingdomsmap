@@ -24,7 +24,7 @@
 
 ## 数据库
 
-`database/sixteen_kingdoms.sqlite` 是整理和核对史料用的 SQLite 数据库，收录 468 条历史事件、390 条疆域变化和对应的史书原文，表结构和查询示例见 [`database/README.md`](database/README.md)。网页不读这个文件。
+`database/sixteen_kingdoms.sqlite` 是整理和核对史料用的 SQLite 数据库，收录 468 条历史事件、388 条疆域变化和对应的史书原文，表结构和查询示例见 [`database/README.md`](database/README.md)。网页不读这个文件。
 
 ## 许可
 代码和自行整理的数据用 MIT（见 `LICENSE`）。少数文件含第三方内容，要按原来的许可使用，逐个文件的说明见 `DATA-LICENSE.md`；d3 和字体的许可见 `lib/LICENSES.txt`。
