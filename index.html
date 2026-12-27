@@ -203,6 +203,16 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 @media(max-width:900px){.layers{right:12px}.find{position:absolute;top:-54px;right:2px;width:140px;margin:0}.find+.sep{display:none}.find input{height:40px;font-size:16px;letter-spacing:.15em;padding:0 32px 0 28px}#fx0{width:34px}#fl{left:auto;right:0;top:42px;max-height:264px}#fl li{min-height:44px}}
 @media(min-width:901px) and (max-width:1060px){.find{width:112px}}
 @media(max-width:600px){:root{--gd:84px}.rlf{position:absolute;left:0;top:40px;white-space:nowrap}.rlf input{margin:0 12px 0 4px}}
+/* 英文界面 */
+.zn{color:var(--mute);font-weight:400;letter-spacing:.08em}#tip b .zn{font-size:13px;margin-left:4px}.nm .zn{display:inline-block;font-size:13px;margin:0 4px 0 0}.nw{white-space:nowrap}#fl .zn{margin-right:10px;color:#cfc9bd}
+.layers #lang{letter-spacing:.08em;color:var(--gold2)}
+:lang(en) .brand h1{letter-spacing:.06em}:lang(en) .brand p{letter-spacing:.2em}
+:lang(en) :is(.layers button,.find input,.ltog,.btns button){letter-spacing:.03em}:lang(en) .layers button{padding:0 9px}
+:lang(en) :is(.panel h2,#yr small,#era){letter-spacing:.12em}:lang(en) #hev{letter-spacing:.03em}:lang(en) .nm{letter-spacing:.03em}:lang(en) .tag{letter-spacing:.04em}
+:lang(en) #ov .pl-lbl{letter-spacing:.05em}:lang(en) #ov :is(.loc-lbl,.zh-lbl,.pe-lbl,.nm-lbl,.jp text){letter-spacing:.03em}:lang(en) #hlg text,:lang(en) #fnd text,:lang(en) #tip b{letter-spacing:.03em}
+:lang(en) .yw summary{letter-spacing:.03em}:lang(en) #load{letter-spacing:.1em}
+@media(max-width:1240px){:lang(en) .brand h1{font-size:17px;line-height:1.25;width:100px}:lang(en) .brand p{display:none}}
+@media(max-width:900px){.layers #lang{position:absolute;top:-54px;right:148px;height:40px;min-height:40px;padding:0 6px}:lang(en) .layers button{padding:0 6px;letter-spacing:0}}
 </style>
 <div class="app">
   <div id="box">
@@ -224,6 +234,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
     <span class="rlf"><button data-k="rlf" aria-pressed="false">山川</button><input id="rlfo" type="range" min="5" max="100" step="1" value="60" aria-label="山川底图的透明度"><button data-k="nm" aria-pressed="false">山川名</button></span><span class="sep"></span>
     <button data-k="mist" aria-pressed="true">云雾</button>
     <button data-k="gold" aria-pressed="true">金箔</button>
+    <button id="lang" lang="en" aria-label="English version">EN</button>
   </nav>
   <div class="zoom"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="缩小">−</button><button id="reset" aria-label="全览，回到整张地图" title="全览"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button></div>
   <aside class="panel" id="panel">
@@ -301,8 +312,22 @@ const capSo=(p,y)=>(p.capitals2||[]).find(c=>c[0]<=y&&y<=c[1])?.[2];  // 陪都�
 const capOn=(p,y)=>{const c=capAt(p,y);if(!c)return null;const q=proj([c[2],c[3]]);return ownerAt(R[ptReg[vor.delaunay.find(q[0],q[1])]],y)===p.id?c:null};
 const ghAt=(p,y)=>{let g=null;for(const k of p.guohao||[])if(k[0]<=y)g=k;return g};
 const cn=n=>{const d='〇一二三四五六七八九';if(n===1)return'元';const t=Math.floor(n/10),u=n%10;return (t?(t>1?d[t]:'')+'十':'')+(u?d[u]:'')};
+const nhEn=(p,y)=>{let k=null;for(const n of p.nianhao||[])if(n[0]<=y)k=n;return k&&k[1]?tr(k[1])+' '+(y-(k[2]||k[0])+1):tr((p.nianhao||[]).length?'未立年号':'年号无考')};
 const nhAt=(p,y)=>{let k=null;for(const n of p.nianhao||[])if(n[0]<=y)k=n;return k&&k[1]?k[1]+cn(y-(k[2]||k[0])+1)+'年':(p.nianhao||[]).length?'未立年号':'年号无考'};
 const short=n=>n.replace(/（.*/,'');
+// 中英切换：程序里一律用中文名，显示时才查 data/en.json；英文界面在旁边附中文，查地名两种文字都认
+let LG='zh',EN=null;try{const q=new URLSearchParams(location.search).get('lang'),v=q||localStorage.getItem('sl16-lang');if(v==='en')LG='en'}catch(e){}
+const isEn=()=>LG==='en'&&!!EN;
+const tr=s=>{s=String(s);const n=EN?EN.n:{};if(n[s]!=null)return n[s];if(s[0]==='侨'&&n[s.slice(1)])return n[s.slice(1)]+' (émigré)';
+  return s.split(/([、（）])/).map(x=>x==='、'?', ':x==='（'?' (':x==='）'?')':n[x]??x).join('')};
+const tt=s=>isEn()?tr(s):s;
+const trp=s=>EN.n['@'+s]||tr(s);  // 人名和地名同字时（高昌）分开
+const nb=(s,f=tr)=>isEn()?esc(f(s))+' <span class="zn" lang="zh">'+esc(String(s).replace(/　/g,''))+'</span>':esc(s);
+const tw=s=>isEn()?[...s].reduce((w,c)=>w+(c<'\u2000'?.55:1),0):s.length;  // 折合几个汉字宽
+const jshort=(j,n)=>{if(!isEn())return n;const e=tr(j.name);return n!==j.name?e.replace(/ (Commandery|Principality)$/,''):n.length<3&&n.endsWith('郡')?e.replace(' Commandery','jun'):e.replace('Commandery','Comm.').replace('Principality','Princ.')};
+const cnum=t=>{let a=0,d=0;for(const c of t){const i='零一二三四五六七八九'.indexOf(c);if(i>=0)d=i;else if(c==='十'){a+=(d||1)*10;d=0}else if(c==='百'){a+=d*100;d=0}}return a+d};
+const BOOK={'资治通鉴':'Zizhi Tongjian','晋书':'Book of Jin','魏书':'Book of Wei','华阳国志':'Chronicles of Huayang'};
+const cite=b=>isEn()?b.replace(/^《(.+?)》卷(.+)$/,(m,k,v)=>(BOOK[k]||k)+', vol. '+cnum(v)+' · '+m):b;
 
 function layout(){
   const b=$('box').getBoundingClientRect();W=b.width;H=b.height;
@@ -339,6 +364,7 @@ function layout(){
   cg.append('g').attr('id','pb');
   cg.append('g').selectAll('path').data(cellD).join('path').attr('class','hit').attr('d',d=>d)
     .on('pointermove',(e,d)=>{const i=cellD.indexOf(d),r=R[ptReg[i]],o=ownerAt(r,year),p=PM.get(o),z=zk[i],zs=z&&zSeat(z,year),l=!p&&locAt(r,year),g=p&&govAt(r,year);
+      if(isEn())return tip(e,`<b>${nb(rName(r,year))}</b>${p?nb(p.name):l?nb(l[2],trp)+': '+esc(tr(l[3])):esc(tr('不属所列政权'))}${looseAt(r,year)?tr('（臣属）'):''}${z?'<br>'+nb(zName(z,year))+(zs?(zQiao(z,year)?', hosted at ':', seat ')+esc(tr(zs)):''):''}${g?'<br>'+(g[2]?'In fact held by '+nb(g[2],trp)+': ':'')+esc(tr(g[3])):''}`);
       tip(e,`<b>${esc(rName(r,year))}</b>${esc(p?p.name:l?l[2]+'：'+l[3]:'不属所列政权')}${looseAt(r,year)?'（臣属）':''}${z?'　·　'+esc(zName(z,year))+(zs?(zQiao(z,year)?'（寄治':'（治')+esc(zs)+'）':''):''}${g?'<br>'+(g[2]?'实际由'+esc(g[2])+'控制：':'')+esc(g[3]):''}`)})
     .on('pointerleave',hide);
   svg.append('g').attr('id','ov');
@@ -389,12 +415,13 @@ function zhPlace(){const {u,g,x0,y0,nx,cell,L,z,d}=ZG||(ZG=zhGrid()),ids=[...new
   zhLab=best.filter(([,B])=>B.size>2).map(([id,B])=>{const at=[];for(const c of [...B.values()].sort((a,b)=>d[b]-d[a])){const p=[x0+c%nx*g,y0+Math.floor(c/nx)*g];if(at.every(q=>dst(p,q)>u*.45))at.push(p);if(at.length>=40)break}
     const n=zSeat(id,year).split('，')[0],e=C.find(c=>c[0]===n)||J.filter(j=>n&&(j.seat||'').replace(/县$/,'')===n).map(j=>[n,0,j.lon,j.lat])[0];if(e){const s=proj([e[2],e[3]]),v=p=>dst(p,s)+(d[Math.round((p[1]-y0)/g)*nx+Math.round((p[0]-x0)/g)]<2.5?u*3:0);at.sort((a,b)=>v(a)-v(b))}
     return {id,t:zName(id,year).replace('州',' 州'),at}})}
+const zt=o=>isEn()?tr(o.t.replace(/ /g,'')).replace(' (émigré)','*'):o.t;
 function zhPick(k,busy){const out=[];const qs=(ZO.qiao||[]).filter(q=>q[4].some(([a,b])=>year>=a&&year<=b)).map(q=>({id:q[0],t:q[1].replace('州',' 州'),at:[[0,0],[-.35,.2],[.35,.2],[0,.35],[0,-.3],[-.6,.45],[.5,.5]].map(([a,b])=>proj([q[2]+a,q[3]+b]))}));
   // 先按正常的留白放；放不下的再收紧一次，尽量让每个州（分属两国的写两次）都有名字
   const left=[],put=(o,h,v)=>{const w=o.t.length>3?27:20;for(const p of o.at){const [x,y]=T.apply(p),B={x0:x-Math.max(w,h),x1:x+Math.max(w,h),y0:y-v,y1:y+v};
     if([[-1,-1],[0,-1],[1,-1],[-1,1],[0,1],[1,1]].some(([a,b])=>zk[vor.delaunay.find(p[0]+a*(h-2)/k,p[1]+b*(v-1)/k)]!==o.id)||busy.some(b=>b.x0<B.x1&&b.x1>B.x0&&b.y0<B.y1&&b.y1>B.y0))continue;
     out.push({d:o,xy:[x,y+18]});busy.push(B);return true}return false};
-  const hw=o=>o.t.length>3?27:25;
+  const hw=o=>isEn()?zt(o).length*3.1+3:o.t.length>3?27:25;
   for(const o of zhLab)if(!put(o,hw(o),8))left.push(o);
   for(const o of left)put(o,hw(o)-4,7)||put(o,hw(o)-9,6);
   for(const o of qs)put(o,hw(o),8);
@@ -458,25 +485,25 @@ function places(r){  // 地区名里的每个地方 → 地图上的点；同一
   return {pts:m,free:free.join('、')}}
 function unmark(){if(!marked)return;marked.classList.remove('at');marked=null;d3.select('#hlg').remove();document.querySelectorAll('#ov .under').forEach(n=>n.classList.remove('under'))}
 function mark(li){if(li===marked)return;unmark();const [k,id,yy]=li.dataset.at.split(':');let ids=[],labs=[],mid=null;
-  if(k==='c'){const c=C.find(c=>c[0]===id);if(!c)return;mid=T.apply(proj([c[2],c[3]]));labs=[{n:id,xy:mid,ring:true}]}
-  else if(k==='e'){const b=((EV[id]||[])[+yy]||{}).b;if(!b)return;labs=b.map(([n,lo,la,t])=>({n,xy:T.apply(proj([lo,la])),ring:true,c:'e'+(t||0)}));mid=labs[0].xy}
+  if(k==='c'){const c=C.find(c=>c[0]===id);if(!c)return;mid=T.apply(proj([c[2],c[3]]));labs=[{n:tt(id),xy:mid,ring:true}]}
+  else if(k==='e'){const b=((EV[id]||[])[+yy]||{}).b;if(!b)return;labs=b.map(([n,lo,la,t])=>({n:tt(n),xy:T.apply(proj([lo,la])),ring:true,c:'e'+(t||0)}));mid=labs[0].xy}
   else{const ri=R.findIndex(r=>r.id===id);ids=ptReg.map((_,i)=>i).filter(i=>k==='r'?ptReg[i]===ri:ownerAt(R[ptReg[i]],+yy)===id);if(!ids.length)return;
     const cx=d3.mean(ids,i=>pts[i][0]),cy=d3.mean(ids,i=>pts[i][1]);mid=T.apply(pts[d3.least(ids,i=>(pts[i][0]-cx)**2+(pts[i][1]-cy)**2)]);
-    if(k==='r'){const s=places(R[ri]);labs=s.pts.map(o=>({n:o.n,xy:T.apply(proj(o.ll))}));if(s.free)labs.push({n:s.free,xy:mid,area:true})}
-    else{const L=d3.selectAll('#ov text.pl-lbl').data().find(d=>d&&d.id.startsWith(id+'@')&&+yy===year);labs=[L?{n:L.t,xy:[L.x,L.y-5],area:true,fs:L.s}:{n:short(PM.get(id).name),xy:mid,area:true,fs:17}]}}
+    if(k==='r'){const s=places(R[ri]);labs=s.pts.map(o=>({n:tt(o.n),xy:T.apply(proj(o.ll))}));if(s.free)labs.push({n:tt(s.free),xy:mid,area:true})}
+    else{const L=d3.selectAll('#ov text.pl-lbl').data().find(d=>d&&d.id.startsWith(id+'@')&&+yy===year);labs=[L?{n:L.t,xy:[L.x,L.y-5],area:true,fs:L.s}:{n:tt(short(PM.get(id).name)),xy:mid,area:true,fs:17}]}}
   marked=li;li.classList.add('at');
   // 看得见的范围：不被右侧面板和时间轴挡住的部分
   const X1=W>900?W-370:W-8,Y1=W>900?H-$('dock').offsetHeight-8:H-8-Math.max(0,(gh||0)-GH0()),vis=([x,y])=>x>8&&x<X1&&y>8&&y<Y1;
   if(!labs.some(l=>vis(l.xy))&&!ids.some(i=>vis(T.apply(pts[i])))){const [x,y]=mid,ex=Math.max(70,Math.min(X1-70,x)),ey=Math.max(110,Math.min(Y1-14,y)),dx=x-ex,dy=y-ey;
-    labs=[{n:(Math.abs(dx)>Math.abs(dy)?(dx<0?'← ':'→ '):(dy<0?'↑ ':'↓ '))+(k==='e'?labs[0].n:li.textContent.split('：')[0]),xy:[ex,ey],area:true,c:labs[0]&&labs[0].c}]}
+    labs=[{n:(Math.abs(dx)>Math.abs(dy)?(dx<0?'← ':'→ '):(dy<0?'↑ ':'↓ '))+(k==='e'?labs[0].n:li.textContent.split(/[：:]/)[0]),xy:[ex,ey],area:true,c:labs[0]&&labs[0].c}]}
   const g=svg.append('g').attr('id','hlg');
   const used=labs.filter(l=>!l.area).map(({xy:[x,y]})=>({x0:x-6,x1:x+6,y0:y-6,y1:y+6})),hit=(p,q)=>p.x0<q.x1&&p.x1>q.x0&&p.y0<q.y1&&p.y1>q.y0;
   {const o=$('map').getBoundingClientRect();document.querySelectorAll('#ov g.ct circle').forEach(n=>{const r=n.getBoundingClientRect();used.push({x0:r.left-o.left,x1:r.right-o.left,y0:r.top-o.top,y1:r.bottom-o.top})})}
-  for(const l of labs){const [x,y]=l.xy,w=l.n.length*(l.fs?l.fs*1.35:16),s=w/2+11;
+  for(const l of labs){const [x,y]=l.xy,w=tw(l.n)*(l.fs?l.fs*1.35:16),s=w/2+11;
     const c=l.fs?[[0,5]]:l.area?[[0,5],[0,-8],[0,18],[0,-20],[0,30]]:[[s,5],[-s,5],[0,-12],[0,24],[s,-10],[-s,-10],[s,20],[-s,20]];if(l.c&&!l.area)c.push([0,38],[0,-26],[s,34],[-s,34],[s,-24],[-s,-24]);
     const box=([dx,dy])=>({x0:x+dx-w/2,x1:x+dx+w/2,y0:y+dy-15,y1:y+dy+5}),q=c.find(q=>{const b=box(q);return b.x0>4&&b.x1<W-4&&!used.some(u=>hit(u,b))})||c[0];used.push(box(q));
     if(!l.area)g.append('circle').attr('cx',x).attr('cy',y).attr('r',l.ring?5:3.6).attr('class','pin '+(l.c||''));
-    g.append('text').attr('class',l.c||null).attr('x',x+q[0]).attr('y',y+q[1]).style('font-size',l.fs?l.fs+'px':null).style('letter-spacing',l.fs?'.35em':null).text(l.n)}
+    g.append('text').attr('class',l.c||null).attr('x',x+q[0]).attr('y',y+q[1]).style('font-size',l.fs?l.fs+'px':null).style('letter-spacing',l.fs?(isEn()?'.05em':'.35em'):null).text(l.n)}
   // 原来的字和亮起的地名重叠时先让开
   const bs=[...g.node().querySelectorAll('text,.pin,.ring')].map(n=>n.getBoundingClientRect());
   document.querySelectorAll('#ov text').forEach(n=>{if(!n.textContent)return;const a=n.getBoundingClientRect();if(bs.some(b=>a.left<b.right&&a.right>b.left&&a.top+2<b.bottom&&a.bottom-2>b.top))n.classList.add('under')})}
@@ -484,7 +511,7 @@ function mark(li){if(li===marked)return;unmark();const [k,id,yy]=li.dataset.at.s
 // 查地名：古名、今地、郡治、州、山水都能查，选中后在图上亮起来，直到清除或换一个
 const T2S='並并來来侖仑僅仅儀仪兗兖內内別别區区厭厌厲厉參参吳吴呂吕國国圍围堅坚場场壺壶壽寿學学寧宁寶宝將将尋寻屬属峯峰島岛崍崃崢峥嶸嵘嶺岭嶽岳帶带幹干庫库廢废廣广廩廪廬庐張张彌弥復复恆恒慶庆懷怀揚扬撫抚數数於于晉晋會会東东棗枣楊杨業业樂乐橋桥橫横歷历沒没涇泾涼凉淨净渾浑溫温滎荥漁渔漢汉漣涟潁颍澆浇澗涧澤泽濟济濰潍瀘泸灣湾為为烏乌無无煙烟營营爲为爾尔獻献環环甌瓯畢毕盧卢碼码祿禄稱称積积節节範范納纳紹绍統统綿绵編编縣县義义肅肃臨临臺台興兴茲兹荊荆莊庄華华萊莱萬万葉叶蒼苍蓋盖蔥葱薊蓟藍蓝蘆芦蘇苏蘭兰衛卫衞卫裏里裡里許许說说説说譙谯譚谭豐丰豬猪貴贵賀贺賓宾贛赣趙赵車车輝辉辯辩農农連连遊游遠远遼辽邊边鄉乡鄒邹鄖郧鄭郑鄲郸鄴邺鉅巨銅铜錢钱錦锦鍾钟鎮镇長长門门開开閏闰間间閬阆闐阗關关陝陕陰阴陳陈陸陆陽阳隨随隴陇隸隶離离雲云靈灵靜静韋韦項项順顺須须頓顿頭头額额風风馬马馮冯驛驿鬱郁魚鱼魯鲁鮮鲜鳥鸟鳳凤鹹咸鹽盐麗丽黃黄黨党齊齐龍龙龜龟';  // 输入繁体也能查：一繁一简成对写
 let FD=null,FT=null,found=null,fhits=[],fsel=0;
-const yrs=I=>I.map(([a,b])=>a===b?a+' 年':b>=Y1?a+' 年起':a<=Y0?b+' 年以前':a+'–'+b+' 年').join('、');
+const yrs=I=>isEn()?I.map(([a,b])=>a===b?a:b>=Y1?'From '+a:a<=Y0?'Until '+b:a+'–'+b).join(', '):I.map(([a,b])=>a===b?a+' 年':b>=Y1?a+' 年起':a<=Y0?b+' 年以前':a+'–'+b+' 年').join('、');
 function findData(){FD=[];FT=new Map();const near=(a,b)=>Math.hypot((a[0]-b[0])*.82,a[1]-b[1])<.3,has=(n,ll)=>FD.some(o=>o.n===n&&(!ll||near(o.ll,ll))),
     inJ=(n,ll)=>J.some(j=>(j.name===n||j.name.replace(/[郡国]$/,'')===n)&&Math.hypot((j.lon-ll[0])*.82,j.lat-ll[1])<2);  // “魏兴”和“魏兴郡”是同一处，只留郡那一条
   for(let i=0;i<T2S.length;i+=2)FT.set(T2S[i],T2S[i+1]);
@@ -503,17 +530,24 @@ const inY=(o,y)=>o.Y.some(([a,b])=>y>=a&&y<=b);
 const nearY=o=>{let r=null,d=1e9;for(const [a,b] of o.Y)for(const v of [a,b])if(Math.abs(v-year)<d){d=Math.abs(v-year);r=v}return r};
 // 今地：先把省名拿掉再比，免得“西安”查出“江西安福”；正好是那座城的排在前面
 const nowHit=(t,q)=>{const m=t.match(/^(黑龙江|内蒙古|..)(省|自治区)?/),r=m?t.slice(m[0].length):t,z=q.replace(/[市县]$/,'');if(!t)return 9;return r===q||r===z?1.2:t.startsWith(q)||t===q?6:r.startsWith(z)||r.includes('市'+z)||q.length>1&&r.includes(q)?5:9};
-function findQ(q){if(!FD)findData();q=[...q.replace(/\s/g,'')].map(c=>FT.get(c)||c).join('');if(!q)return [];const out=[];
+// 拼音和英文：不分大小写，撇号、空格、声调写不写都行；英文名不是拼音的（龟兹、黄河）拼音也能查到
+const lat=s=>s.normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toLowerCase();
+function findLat(q){const out=[],words=s=>{const w=s.normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);return w.map((_,i)=>w.slice(i).join(''))};
+  for(const o of FD){if(!o.e){const e=tr(o.n);o.e=[lat(e),lat(e.replace(/ (Commandery|Principality|Mts|River)$|^(Mt|Lake) /g,'')),...(EN.py[o.n]||'').split('|').filter(Boolean)];o.ew=words(e);o.es=o.seat?lat(tr(o.seat).replace(/ County$/,'')):'';const m=o.now?tr(o.now):'';o.em=lat(m.split(',')[0].replace(/^(north|south|east|west|northeast|northwest|southeast|southwest) of |^around /,''));o.emw=words(m)}
+    const w=o.e.includes(q)?0:o.e.some(x=>x.startsWith(q))?1:o.ew.some(x=>x.startsWith(q))?2:o.es&&o.es===q?3:o.em&&o.em===q?.8:q.length>2&&o.es.startsWith(q)?4:q.length>2&&o.emw.some(x=>x.startsWith(q))?5:9;if(w<9)out.push([w+(inY(o,year)?0:.5),o])}
+  return out}
+function findQ(q){if(!FD)findData();const q0=lat(q),isL=q0&&!/[\u3400-\u9fff]/.test(q);if(isL&&!EN)return [];q=[...q.replace(/\s/g,'')].map(c=>FT.get(c)||c).join('');if(!q)return [];const out=isL?findLat(q0):[];if(!isL)
   for(const o of FD){const s0=(o.seat||'').replace(/县$/,''),w=o.n===q?0:o.n.startsWith(q)?1:o.n.includes(q)?2:s0&&(s0===q||o.seat===q)?3:s0.startsWith(q)&&q.length>1?4:nowHit(o.now||'',q);if(w<9)out.push([w+(inY(o,year)?0:.5),o])}
   // 迁过治所的郡（魏兴、梓潼、义阳）只列当年的那一处
   const old=o=>o.k==='郡'&&!inY(o,year)&&FD.some(p=>p!==o&&p.n===o.n&&p.k==='郡'&&inY(p,year)&&Math.hypot((p.ll[0]-o.ll[0])*.82,p.ll[1]-o.ll[1])<2);
   return out.filter(x=>!old(x[1])).sort((a,b)=>a[0]-b[0]||'城郡州地山水湖'.indexOf(a[1].k)-'城郡州地山水湖'.indexOf(b[1].k)).map(x=>x[1]).slice(0,30)}
-function findSub(o){const t=[];if(o.k==='州')t.push(o.own);if(o.now)t.push('今 '+o.now);else if(o.ev)t.push('见 '+o.ev.slice(0,3).join('、')+' 年大事件');else if(o.k!=='州')t.push({山:'山',水:'水',湖:'湖泽',地:'地名'}[o.k]);
+function findSub(o){if(isEn()){const t=[];if(o.k==='州')t.push(tr(o.own));if(o.now)t.push('Now '+tr(o.now));else if(o.ev)t.push('See events of '+o.ev.slice(0,3).join(', '));else if(o.k!=='州')t.push(tr(o.k));if(!inY(o,year)||o.k==='州')t.push(yrs(o.Y));return t.join(' · ')}
+  const t=[];if(o.k==='州')t.push(o.own);if(o.now)t.push('今 '+o.now);else if(o.ev)t.push('见 '+o.ev.slice(0,3).join('、')+' 年大事件');else if(o.k!=='州')t.push({山:'山',水:'水',湖:'湖泽',地:'地名'}[o.k]);
   if(!inY(o,year)||o.k==='州')t.push(yrs(o.Y));return t.join('　')}
 function findList(){const q=$('fq').value.trim(),l=$('fl');$('fx0').hidden=!q&&!found;fhits=findQ(q);fsel=0;
-  l.innerHTML=fhits.map((o,i)=>`<li role="option" id="fo${i}" data-i="${i}" aria-selected="${!i}"><b>${esc(o.n)}</b>${esc(findSub(o))}</li>`).join('')||'<li class="no">没查到这个地名</li>';l.scrollTop=0;findOpen(!!q)}
+  l.innerHTML=fhits.map((o,i)=>`<li role="option" id="fo${i}" data-i="${i}" aria-selected="${!i}"><b>${esc(tt(o.n).replace(/^[a-z]/,c=>c.toUpperCase()))}</b>${EN&&(isEn()||tr(o.n)!==o.n)?`<span class="zn">${esc(isEn()?o.n:tr(o.n))}</span>`:''}${esc(findSub(o))}</li>`).join('')||`<li class="no">${esc(tt('没查到这个地名'))}</li>`;l.scrollTop=0;findOpen(!!q)}
 function findOpen(v){$('fl').hidden=!v;const q=$('fq');q.setAttribute('aria-expanded',v);v&&fhits.length?q.setAttribute('aria-activedescendant','fo'+fsel):q.removeAttribute('aria-activedescendant')}
-function findGo(o){found=o;$('fq').value=o.n;$('fx0').hidden=false;findOpen(false);$('fq').blur();unmark();stop();
+function findGo(o){found=o;$('fq').value=tt(o.n);$('fx0').hidden=false;findOpen(false);$('fq').blur();unmark();stop();
   if(!inY(o,year))setYear(nearY(o));else overlay();  // 那一年还没有这个地方，就跳到最近的有它的年份
   if(W<=900&&$('box').getBoundingClientRect().bottom<200)scrollTo({top:0,behavior:'smooth'});
   const p=findAt(o);if(!p)return;const [x,y]=T.apply(p),X0=W>900?90:20,X1=W>900?W-380:W-60,Y0=W>900?90:160,Y1=W>900?H-$('dock').offsetHeight-20:H-30-Math.max(0,(gh||0)-GH0());
@@ -525,8 +559,8 @@ function drawFind(){document.querySelectorAll('#ov .und2').forEach(n=>n.classLis
   if(g.empty())g=svg.append('g').attr('id','fnd');g.selectAll('*').remove();const [x,y]=T.apply(p),c={水:'w',湖:'w',山:'m'}[found.k]||null;
   if(found.z)g.append('g').attr('transform',T).append('g').attr('clip-path','url(#lc)').selectAll('path').data(findCells(found)).join('path').attr('d',i=>cellD[i]);
   else if(!found.area)g.append('circle').attr('class','rp').attr('cx',x).attr('cy',y).attr('r',10),g.append('circle').attr('class','pt '+(c||'')).attr('cx',x).attr('cy',y).attr('r',6);
-  const w=found.n.length*16.5,mid=found.z||found.area,left=!mid&&x+12+w>(W>900?W-366:W-6);
-  g.append('text').attr('class',mid?'z':null).attr('x',mid?x:left?x-11:x+11).attr('y',y+5).attr('text-anchor',left?'end':null).text(found.n);
+  const w=tw(tt(found.n))*16.5,mid=found.z||found.area,left=!mid&&x+12+w>(W>900?W-366:W-6);
+  g.append('text').attr('class',mid?'z':null).attr('x',mid?x:left?x-11:x+11).attr('y',y+5).attr('text-anchor',left?'end':null).text(tt(found.n));
   const b=[...g.node().querySelectorAll('text,.pt')].map(n=>n.getBoundingClientRect());
   document.querySelectorAll('#ov text').forEach(n=>{if(!n.textContent)return;const a=n.getBoundingClientRect();if(b.some(b=>a.left<b.right&&a.right>b.left&&a.top+2<b.bottom&&a.bottom-2>b.top))n.classList.add('und2')})}
 function findClear(){found=null;$('fq').value='';fhits=[];$('fx0').hidden=true;findOpen(false);drawFind()}
@@ -559,17 +593,17 @@ function overlay(anim){
   const caps=new Set(live.flatMap(p=>{const c=capOn(p,y);return [c&&c[1].replace(/（.*/,''),capSo(p,y)]}).filter(Boolean));
   const cityXY=[];
   const nar=W<700,r1=nar?1.4:1,r2=nar?2.2:1.6;
-  const cs=show.city?C.filter(c=>caps.has(c[0])||(c[5]||0)<=y&&(c[6]||9999)>=y&&((c[4]===1&&k>=r1)||(k>=r2&&c[4]<3))).map(c=>{const xy=at([c[2],c[3]]);cityXY.push(xy);return {c,xy,cap:caps.has(c[0])}}):[];
+  const cs=show.city?C.filter(c=>caps.has(c[0])||(c[5]||0)<=y&&(c[6]||9999)>=y&&((c[4]===1&&k>=r1)||(k>=r2&&c[4]<3))).map(c=>{const xy=at([c[2],c[3]]);cityXY.push(isEn()?[...xy,tw(tt(c[0]))*12.5+12]:xy);return {c,xy,cap:caps.has(c[0])}}):[];
   const L=show.terr?[...best.values()].map(q=>{
     let a=anchors.get(q.o);
     if(!a||own[a.seed]!==q.o){const cx=q.x/q.n,cy=q.y/q.n;let sd=q.m[0],bd=1e18;for(const i of q.m){const d=(pts[i][0]-cx)**2+(pts[i][1]-cy)**2;if(d<bd){bd=d;sd=i}}
       const inside=own[vor.delaunay.find(cx,cy,sd)]===q.o;a={seed:sd,x:inside?cx:pts[sd][0],y:inside?cy:pts[sd][1],dy:0,fresh:true};anchors.set(q.o,a)}
-    const [x0,y0]=T.apply([a.x,a.y]),x=x0+(a.dx||0),yy=y0+(a.dy||0);const s=17*Math.min(1.3,Math.sqrt(k));
-    return {t:short(PM.get(q.o).name),id:q.o+'@'+a.seed,x,y:yy,s,n:q.n,a}}).sort((a,b)=>b.n-a.n):[];
+    const [x0,y0]=T.apply([a.x,a.y]),x=x0+(a.dx||0),yy=y0+(a.dy||0);const s=(isEn()?14.5:17)*Math.min(1.3,Math.sqrt(k));
+    return {t:tt(short(PM.get(q.o).name)),id:q.o+'@'+a.seed,x,y:yy,s,n:q.n,a}}).sort((a,b)=>b.n-a.n):[];
   const placed=[];
-  const clash=(l,yy)=>{const w=l.t.length*l.s*.62+10,top=yy-l.s*.85,bot=yy+l.s*.15;
-    return cityXY.filter(([cx,cy])=>cx+40>l.x-w&&cx-6<l.x+w&&cy+8>top&&cy-8<bot).length+placed.filter(o=>Math.abs(o.x-l.x)<(w+o.w)&&o.top<bot+4&&o.bot>top-4).length*3};
-  for(const l of L){l.w0=l.t.length*l.s*.62;const base=l.y;let best=base,bc=1e9;
+  const clash=(l,yy)=>{const w=tw(l.t)*l.s*.62+10,top=yy-l.s*.85,bot=yy+l.s*.15;
+    return cityXY.filter(([cx,cy,cw])=>cx+(cw||40)>l.x-w&&cx-6<l.x+w&&cy+8>top&&cy-8<bot).length+placed.filter(o=>Math.abs(o.x-l.x)<(w+o.w)&&o.top<bot+4&&o.bot>top-4).length*3};
+  for(const l of L){l.w0=tw(l.t)*l.s*.62;const base=l.y;let best=base,bc=1e9;
     if(l.a.fresh){const po=l.id.split('@')[0];
       for(const d of [0,1,-1,2,-2]){const yy=base+d*l.s*1.05;if(d){const bp=T.invert([l.x,yy-l.s*.35]);if(own[vor.delaunay.find(bp[0],bp[1],l.a.seed)]!==po)continue}
         const c=clash(l,yy)+Math.abs(d)*.1;if(c<bc){bc=c;best=yy}if(c<.5)break}
@@ -577,20 +611,23 @@ function overlay(anim){
       if(bc>=1){const x0=l.x;let bx=x0;for(const h of [2,-2,3.5,-3.5])for(const d of [0,1,-1]){if(bc<1)break;const yy=base+d*l.s*1.05;l.x=x0+h*l.s;const bp=T.invert([l.x,yy-l.s*.35]);if(own[vor.delaunay.find(bp[0],bp[1],l.a.seed)]!==po||!onLand(bp))continue;const c=clash(l,yy);if(c<1){bc=c;best=yy;bx=l.x}}l.x=bx;l.a.dx=bx-x0}
       l.a.dy=best-base;l.a.fresh=false}l.y=best;
       // 两个政权的名字挤在一起时，后写的那个在自己境内另找空处
-      const seek=(l,y0,P)=>{const po=l.id.split('@')[0],x0=l.x,q=[0,2,-2,3.5,-3.5,5,-5,6.5,-6.5].flatMap(h=>[0,1,-1,2,-2].map(d=>[x0+h*l.s,y0+d*l.s*1.05])).filter(([x,yy])=>[-.5,.5].every(e=>{const bp=T.invert([x+e*l.w0,yy-l.s*.35]);return own[vor.delaunay.find(bp[0],bp[1],l.a.seed)]===po})&&!P.some(o=>Math.abs(o.x-x)<l.w0+o.w-4&&o.top<yy+l.s*.15&&o.bot>yy-l.s*.85)).map(([x,yy],i)=>[x,yy,cityXY.filter(([cx,cy])=>cx+40>x-l.w0&&cx-6<x+l.w0&&cy+8>yy-l.s*.85&&cy-8<yy+l.s*.15).length+i*.05]).sort((a,b)=>a[2]-b[2]);return q.find(([x,yy])=>onLand(T.invert([x,yy-l.s*.35])))||q[0]};
+      const seek=(l,y0,P)=>{const po=l.id.split('@')[0],x0=l.x,q=[0,2,-2,3.5,-3.5,5,-5,6.5,-6.5].flatMap(h=>[0,1,-1,2,-2].map(d=>[x0+h*l.s,y0+d*l.s*1.05])).filter(([x,yy])=>[-.5,.5].every(e=>{const bp=T.invert([x+e*l.w0,yy-l.s*.35]);return own[vor.delaunay.find(bp[0],bp[1],l.a.seed)]===po})&&!P.some(o=>Math.abs(o.x-x)<l.w0+o.w-4&&o.top<yy+l.s*.15&&o.bot>yy-l.s*.85)).map(([x,yy],i)=>[x,yy,cityXY.filter(([cx,cy,cw])=>cx+(cw||40)>x-l.w0&&cx-6<x+l.w0&&cy+8>yy-l.s*.85&&cy-8<yy+l.s*.15).length+i*.05]).sort((a,b)=>a[2]-b[2]);return q.find(([x,yy])=>onLand(T.invert([x,yy-l.s*.35])))||q[0]};
       const box=(l,yy)=>({l,x:l.x,w:l.w0+10,top:yy-l.s*.85,bot:yy+l.s*.15}),bad=placed.filter(o=>Math.abs(o.x-l.x)<l.w0+o.w-10&&o.top<best+l.s*.15+2&&o.bot>best-l.s*.85-2);
       if(bad.length){const q=seek(l,best,placed);if(q){l.x=q[0];l.y=best=q[1]}
         else if(k>=3&&bad.length===1){const o=bad[0],r=placed.filter(p=>p!==o).concat(box(l,best)),m=seek(o.l,o.l.y,r);if(m){o.l.x=m[0];o.l.y=m[1];Object.assign(o,box(o.l,m[1]))}}}
-      if(k<3&&placed.some(o=>Math.abs(o.x-l.x)<l.w0+o.w-10&&o.top<best+l.s*.15+2&&o.bot>best-l.s*.85-2)){l.hide=true;continue}placed.push({l,x:l.x,w:l.t.length*l.s*.62+10,top:best-l.s*.85,bot:best+l.s*.15})}
-  const cityB=cs.map(({c,xy:[x,y]})=>({x0:x-7,x1:x+9+c[0].length*12.5,y0:y-8,y1:y+7})),polB=placed.map(p=>({x0:p.x-p.w,x1:p.x+p.w,y0:p.top,y1:p.bot}));
+      // 英文国名长，躲不开都城名时挪到都城的上方或下方
+      if(isEn()){const cb=cs.filter(c=>c.cap).map(({c,xy:[x,y]})=>({x0:x-8,x1:x+9+tw(tt(c[0]))*12.5,y0:y-8,y1:y+7})),H=(x,yy)=>placed.some(o=>Math.abs(o.x-x)<l.w0+o.w-10&&o.top<yy+l.s*.15&&o.bot>yy-l.s*.85)||cb.find(b=>b.x0<x+l.w0&&b.x1>x-l.w0&&b.y0<yy+l.s*.15&&b.y1>yy-l.s*.85),b=H(l.x,best);
+        if(b&&b.x0){const ys=[b.y0-2-l.s*.15,b.y1+1+l.s*.85].sort((p,q)=>Math.abs(p-best)-Math.abs(q-best)),m=[l.x,(b.x0+b.x1)/2,b.x0-l.w0+12,b.x1+l.w0-12].flatMap(x=>ys.map(q=>[x,q])).find(([x,q])=>x-l.w0>4&&x+l.w0<W-4&&!H(x,q)&&[-.8,-.4,0,.4,.8].some(e=>{const p=T.invert([x+e*l.w0,q-l.s*.35]);return own[vor.delaunay.find(p[0],p[1],l.a.seed)]===l.id.split('@')[0]}));if(m){l.x=m[0];l.y=best=m[1]}}}
+      if(k<3&&placed.some(o=>Math.abs(o.x-l.x)<l.w0+o.w-10&&o.top<best+l.s*.15+2&&o.bot>best-l.s*.85-2)){l.hide=true;continue}placed.push({l,x:l.x,w:tw(l.t)*l.s*.62+10,top:best-l.s*.85,bot:best+l.s*.15})}
+  const cityB=cs.map(({c,xy:[x,y]})=>({x0:x-7,x1:x+9+tw(tt(c[0]))*12.5,y0:y-8,y1:y+7})),polB=placed.map(p=>({x0:p.x-p.w,x1:p.x+p.w,y0:p.top,y1:p.bot}));
   // 地方势力：名字写在自己的灰色地块里，避开城市名；再放大一点就能都放下
   const lm=new Map(),ll=[];if(show.terr)lok.forEach((o,i)=>{if(o&&o[0]==='~')lm.set(o,(lm.get(o)||[]).concat(i))});
-  for(const [o,m] of lm){const t=o.slice(1),w=t.length*7.5+3,cx=d3.mean(m,i=>pts[i][0]),cy=d3.mean(m,i=>pts[i][1]),c=[[cx,cy],...m.map(i=>pts[i])].flatMap(p=>[0,-16,16,-28,28].flatMap(d=>[0,-18,18,-32,32].map(h=>[T.applyX(p[0])+h,T.applyY(p[1])+d])));
+  for(const [o,m] of lm){const t=isEn()?trp(o.slice(1)):o.slice(1),w=tw(t)*7.5+3,cx=d3.mean(m,i=>pts[i][0]),cy=d3.mean(m,i=>pts[i][1]),c=[[cx,cy],...m.map(i=>pts[i])].flatMap(p=>[0,-16,16,-28,28].flatMap(d=>[0,-18,18,-32,32].map(h=>[T.applyX(p[0])+h,T.applyY(p[1])+d])));
     const inn=(x,y)=>lok[vor.delaunay.find(...T.invert([x,y-4]))]===o,fit=e=>c.find(([x,y])=>inn(x,y)&&inn(x-e,y)&&inn(x+e,y)&&!cityB.concat(polB).some(b=>b.x0<x+w&&b.x1>x-w&&b.y0<y+4&&b.y1>y-13)),at1=fit(w)||fit(w*.6)||fit(0);if(at1){ll.push({t,x:at1[0],y:at1[1]});polB.push({x0:at1[0]-w,x1:at1[0]+w,y0:at1[1]-13,y1:at1[1]+4})}}
   ov.selectAll('text.loc-lbl').data(ll).join('text').attr('class','loc-lbl').attr('x',d=>d.x).attr('y',d=>d.y).text(d=>d.t);
-  const zl=show.zhou&&(k>=1.4||!nar)?zhPick(k,cityB.concat(polB)):[];
-  ov.selectAll('text.zh-lbl').data(zl).join('text').attr('class','zh-lbl').attr('transform',o=>`translate(${o.xy})`).attr('dy',-14).text(o=>o.d.t);
-  ov.selectAll('text.pe-lbl').data(PER.filter(p=>{if(y<p.start||y>p.end||p.name!=='高句丽'&&p.name!=='吐谷浑'&&lok.includes('~'+p.name))return false;const [x,yy]=at([p.lon,p.lat]);return !placed.some(o=>Math.abs(o.x-x)<o.w+20&&o.top<yy+4&&o.bot>yy-14)})).join('text').attr('class','pe-lbl').attr('transform',d=>`translate(${at([d.lon,d.lat])})`).text(d=>d.name);
+  let zl=show.zhou&&(k>=1.4||!nar)?zhPick(k,cityB.concat(polB)):[];
+  const drawZ=()=>ov.selectAll('text.zh-lbl').data(zl).join('text').attr('class','zh-lbl').attr('transform',o=>`translate(${o.xy})`).attr('dy',-14).text(o=>zt(o.d));drawZ();
+  ov.selectAll('text.pe-lbl').data(PER.filter(p=>{if(y<p.start||y>p.end||p.name!=='高句丽'&&p.name!=='吐谷浑'&&lok.includes('~'+p.name))return false;const [x,yy]=at([p.lon,p.lat]);if(isEn()&&cityB.concat(ll.map(o=>({x0:o.x-tw(o.t)*7.5,x1:o.x+tw(o.t)*7.5,y0:o.y-11,y1:o.y+3}))).some(b=>b.x0<x+30&&b.x1>x-30&&b.y0<yy+4&&b.y1>yy-12))return false;return !placed.some(o=>Math.abs(o.x-x)<o.w+20&&o.top<yy+4&&o.bot>yy-14)})).join('text').attr('class','pe-lbl').attr('transform',d=>`translate(${at([d.lon,d.lat])})`).text(d=>tt(d.name));
   const pl=ov.selectAll('text.pl-lbl').data(L.filter(l=>!l.hide),d=>d.id).join(
     en=>en.append('text').attr('class','pl-lbl').attr('x',d=>d.x).attr('y',d=>d.y).attr('font-size',d=>d.s).text(d=>d.t).style('opacity',0)
       .call(e=>e.transition('fade').duration(anim?700:0).ease(d3.easeCubicOut).style('opacity',1)),
@@ -598,10 +635,14 @@ function overlay(anim){
     ex=>ex.transition('fade').duration(anim?450:0).style('opacity',0).remove());
   pl.attr('x',d=>d.x).attr('y',d=>d.y).attr('font-size',d=>d.s);
   // 郡名：下、上、右、左、四角依次找空位，都放不下才不写；放大后还会往外再找一圈
-  const hit=(p,q)=>p.x0<q.x1&&p.x1>q.x0&&p.y0<q.y1&&p.y1>q.y0,cityBox=(o,left)=>{const w=o.c[0].length*12.5,g=o.cap?9:7,[x,y]=o.xy;return left?{x0:x-g-w,x1:x-g,y0:y-8,y1:y+6}:{x0:x+g,x1:x+g+w,y0:y-8,y1:y+6}};
+  const hit=(p,q)=>p.x0<q.x1&&p.x1>q.x0&&p.y0<q.y1&&p.y1>q.y0,cityBox=(o,left)=>{const w=tw(tt(o.c[0]))*12.5,g=o.cap?9:7,[x,y]=o.xy;return left?{x0:x-g-w,x1:x-g,y0:y-8,y1:y+6}:{x0:x+g,x1:x+g+w,y0:y-8,y1:y+6}};
   const cityOn=(o,left)=>placed.some(q=>{const b=cityBox(o,left);return b.x0-1<q.x+q.w&&b.x1>q.x-q.w&&b.y0-1<q.bot+2&&b.y1-1>q.top-2});
   for(const o of cs)if(!o.cap&&cityOn(o)){const L=cityBox(o,true);o.left=!cityOn(o,true)&&!cs.some(q=>q!==o&&(hit(cityBox(q,q.left),L)||hit({x0:q.xy[0]-6,x1:q.xy[0]+6,y0:q.xy[1]-6,y1:q.xy[1]+6},L)))}
-  const cityHid=o=>!o.cap&&cityOn(o,o.left);
+  const cityHid=o=>o.hid||!o.cap&&cityOn(o,o.left);
+  // 英文地名长，城市名互相压住时先换到左边，还压就不写
+  if(isEn()){const dots=cs.map(o=>({o,x0:o.xy[0]-6,x1:o.xy[0]+6,y0:o.xy[1]-6,y1:o.xy[1]+6})),ok=[];for(const o of [...cs].sort((a,b)=>b.cap-a.cap)){const fr=l=>{const b=cityBox(o,l);return !(l&&b.x0<2)&&!ok.some(q=>hit(q,b))&&!dots.some(d=>d.o!==o&&hit(d,b))&&!cityOn(o,l)};
+    if(!fr(!!o.left)){if(fr(!o.left))o.left=!o.left;else if(!o.cap||nar){o.hid=true;continue}}ok.push(cityBox(o,o.left))}
+    zl=show.zhou&&(k>=1.4||!nar)?zhPick(k,ok.concat(polB,dots)):[];drawZ()}
   const jl=[];if(show.jun){
     const vis=J.map((j,i)=>({j,xy:T.apply(jpts[i])})).filter(({j,xy:[x,y]})=>(j.from||0)<=year&&(j.to||999)>=year&&!(j.gone&&j.gone[0]<=year&&year<=j.gone[1])&&x>-20&&y>-20&&x<W+20&&y<H+20);
     // 郡的标记和城市、和别的郡挨得太近时，往外挪几个像素，不叠在一起
@@ -623,57 +664,64 @@ function overlay(anim){
     const cb=shown.map(o=>cityBox(o,o.left));
     vis.forEach((v,i)=>{const B=cb.find(b=>hit(dia[i],b));if(!B)return;const [x,y]=v.xy,up=B.y0-6,dn=B.y1+6;
       for(const ny of (y-up<dn-y?[up,dn]:[dn,up])){const d={x0:x-6,x1:x+6,y0:ny-5,y1:ny+5};if(!cb.some(b=>hit(b,d))&&!dot.some(b=>hit(b,d))&&!dia.some((b,m)=>m!==i&&hit(b,d))){v.xy=[x,ny];dia[i]=d;break}}});
-    const occ=cb.concat(pol,dot),soft=zl.map(o=>({x0:o.xy[0]-24,x1:o.xy[0]+24,y0:o.xy[1]-24,y1:o.xy[1]-11}));
-    vis.forEach(({j,xy:[x,y]},i)=>{const s0=j.name.length<3&&j.name.endsWith('郡')?j.name:j.name.replace(/[郡国]$/,''),n=shown.some(c=>c.c[0]===s0&&Math.hypot(c.xy[0]-x,c.xy[1]-y)<60)?j.name:s0,w=n.length*12.7+2,o={j,x,y,n:'',dx:0,dy:14};jl.push(o);
+    const occ=cb.concat(pol,dot),soft=zl.map(o=>({x0:o.xy[0]-(isEn()?zt(o.d).length*3.1:24),x1:o.xy[0]+(isEn()?zt(o.d).length*3.1:24),y0:o.xy[1]-24,y1:o.xy[1]-11}));
+    vis.forEach(({j,xy:[x,y]},i)=>{const s0=j.name.length<3&&j.name.endsWith('郡')?j.name:j.name.replace(/[郡国]$/,''),n=shown.some(c=>c.c[0]===s0&&Math.hypot(c.xy[0]-x,c.xy[1]-y)<60)?j.name:s0,nl=jshort(j,n),w=tw(nl)*12.7+2,o={j,x,y,n:'',dx:0,dy:14};jl.push(o);
       const s=w/2+7,c=[[0,14],[0,-7],[s,4],[-s,4],[s-3,13],[3-s,13],[s-3,-6],[3-s,-6]];if(k>=2.5)c.push([0,25],[0,-18],[s+6,20],[-s-6,20],[s+6,-13],[-s-6,-13]);
       const box=([dx,dy])=>({x0:x+dx-w/2,x1:x+dx+w/2,y0:y+dy-10,y1:y+dy+2}),free=(q,sf)=>{const b=box(q);return !occ.some(r=>hit(r,b))&&!dia.some((r,m)=>m!==i&&hit(r,b))&&!(sf&&soft.some(r=>hit(r,b)))};
-      const q=c.find(q=>free(q,true))||c.find(q=>free(q,false));if(q){occ.push(box(q));o.n=n;o.dx=q[0];o.dy=q[1]}});
+      const q=c.find(q=>free(q,true))||c.find(q=>free(q,false));if(q){occ.push(box(q));o.n=nl;o.dx=q[0];o.dy=q[1]}});
     // 郡名实在绕不开州名时，州名先让位
     zl.forEach((o,i)=>{o.off=occ.some(b=>hit(b,soft[i]))})}
   ov.selectAll('text.zh-lbl').style('visibility',o=>o.off?'hidden':null);
   const js=ov.selectAll('g.jp').data(jl,d=>d.j.id).join(en=>{const q=en.append('g').attr('class','jp');q.append('rect').attr('x',-3).attr('y',-3).attr('width',6).attr('height',6).attr('transform','rotate(45)');q.append('text').attr('dy',14);
-      q.on('pointermove',(e,d)=>tip(e,`<b>${esc(d.j.name)}</b>${d.j.seat?'治 '+esc(d.j.seat):'治所位置'}${d.j.status==='weak'?'（约略位置）':''}<br>今 ${esc(d.j.modern)}<br><span style="color:var(--mute);font-size:12px">${esc(ZM.get(d.j.zhou))}</span>`)).on('pointerleave',hide);return q});
+      q.on('pointermove',(e,d)=>tip(e,isEn()?`<b>${nb(d.j.name)}</b>${d.j.seat?'Seat '+nb(d.j.seat):tr('治所位置')}${d.j.status==='weak'?tr('（约略位置）'):''}<br>Now ${esc(tr(d.j.modern))}<br><span style="color:var(--mute);font-size:12px">${nb(ZM.get(d.j.zhou))}</span>`:`<b>${esc(d.j.name)}</b>${d.j.seat?'治 '+esc(d.j.seat):'治所位置'}${d.j.status==='weak'?'（约略位置）':''}<br>今 ${esc(d.j.modern)}<br><span style="color:var(--mute);font-size:12px">${esc(ZM.get(d.j.zhou))}</span>`)).on('pointerleave',hide);return q});
   js.attr('transform',d=>`translate(${d.x},${d.y})`).classed('weak',d=>d.j.status==='weak').select('text').attr('dx',d=>d.dx).attr('dy',d=>d.dy).text(d=>d.n);
   const sel=ov.selectAll('g.ct').data(cs,d=>d.c[0]).join(en=>{const q=en.append('g').style('opacity',0);q.transition('fade').duration(anim?600:0).style('opacity',1);q.append('circle');q.append('text').attr('dy',4);
-      q.on('pointermove',(e,d)=>tip(e,`<b>${esc(d.c[0])}</b>今${esc(d.c[1])}${d.cap?'　·　都城':''}`)).on('pointerleave',hide);return q},up=>up,ex=>ex.transition('fade').duration(anim?400:0).style('opacity',0).remove());
+      q.on('pointermove',(e,d)=>tip(e,isEn()?`<b>${nb(d.c[0])}</b>Now ${nb(d.c[1])}${d.cap?' · Capital':''}`:`<b>${esc(d.c[0])}</b>今${esc(d.c[1])}${d.cap?'　·　都城':''}`)).on('pointerleave',hide);return q},up=>up,ex=>ex.transition('fade').duration(anim?400:0).style('opacity',0).remove());
   sel.attr('class',d=>'ct'+(d.cap?' cap':'')).attr('transform',d=>`translate(${d.xy})`);
   sel.select('circle').transition('cap').duration(anim?500:0).attr('r',d=>d.cap?5:3.2);
-  sel.select('text').attr('dx',d=>(d.cap?9:7)*(d.left?-1:1)).attr('text-anchor',d=>d.left?'end':'start').text(d=>cityHid(d)?'':d.c[0]);
+  sel.select('text').attr('dx',d=>(d.cap?9:7)*(d.left?-1:1)).attr('text-anchor',d=>d.left?'end':'start').text(d=>cityHid(d)?'':tt(d.c[0]));
   sel.filter(d=>d.cap).raise();
   const B=polB.slice();
     for(const o of cs){const [x,y]=o.xy;B.push({x0:x-7,x1:x+7,y0:y-7,y1:y+7});if(!cityHid(o))B.push(cityBox(o,o.left))}
-    zl.forEach(o=>{if(!o.off)B.push({x0:o.xy[0]-26,x1:o.xy[0]+26,y0:o.xy[1]-26,y1:o.xy[1]-10})});
-    jl.forEach(o=>{B.push({x0:o.x-6,x1:o.x+6,y0:o.y-6,y1:o.y+6});if(o.n){const w=o.n.length*6.5;B.push({x0:o.x+o.dx-w,x1:o.x+o.dx+w,y0:o.y+o.dy-10,y1:o.y+o.dy+3})}});
-    PER.forEach(p=>{if(y<p.start||y>p.end)return;const [x,yy]=at([p.lon,p.lat]),w=p.name.length*8;B.push({x0:x-w,x1:x+w,y0:yy-11,y1:yy+3})});
+    zl.forEach(o=>{if(!o.off)B.push({x0:o.xy[0]-(isEn()?zt(o.d).length*3.1+2:26),x1:o.xy[0]+(isEn()?zt(o.d).length*3.1+2:26),y0:o.xy[1]-26,y1:o.xy[1]-10})});
+    jl.forEach(o=>{B.push({x0:o.x-6,x1:o.x+6,y0:o.y-6,y1:o.y+6});if(o.n){const w=tw(o.n)*6.5;B.push({x0:o.x+o.dx-w,x1:o.x+o.dx+w,y0:o.y+o.dy-10,y1:o.y+o.dy+3})}});
+    PER.forEach(p=>{if(y<p.start||y>p.end)return;const [x,yy]=at([p.lon,p.lat]),w=tw(tt(p.name))*8;B.push({x0:x-w,x1:x+w,y0:yy-11,y1:yy+3})});
   // 山名、水名最后放，只占别的字留下的空
   const nm=[];if(show.nm){const lv=k>=(nar?3:2.4)?3:k>=(nar?1.9:1.3)?2:1;
-    for(const lev of [1,2,3])if(lev<=lv)for(const [t,A] of [['m',MOUNT],['l',LAKE],['w',WATER]])for(const [n,l,ps] of A){if(l!==lev)continue;const w=n.replace('　',' ').length*(t==='m'?8.5:7)+3;
+    for(const lev of [1,2,3])if(lev<=lv)for(const [t,A] of [['m',MOUNT],['l',LAKE],['w',WATER]])for(const [n,l,ps] of A){if(l!==lev)continue;const w=(isEn()?tw(tr(n)):n.replace('　',' ').length)*(t==='m'?8.5:7)+3;
       for(const ll of ps){const [x,y0]=at(ll),yy=y0+(t==='w'?-5:4);if(x<w||x>W-w||yy<14||yy>H-4)continue;const b={x0:x-w,x1:x+w,y0:yy-11,y1:yy+3};if(B.some(q=>hit(q,b)))continue;B.push(b);nm.push({n,t,x,y:yy});break}}}
-  ov.selectAll('text.nm-lbl').data(nm,d=>d.n).join('text').attr('class',d=>'nm-lbl '+d.t).attr('x',d=>d.x).attr('y',d=>d.y).text(d=>d.n);
+  ov.selectAll('text.nm-lbl').data(nm,d=>d.n).join('text').attr('class',d=>'nm-lbl '+d.t).attr('x',d=>d.x).attr('y',d=>d.y).text(d=>tt(d.n));
   drawFind();
   if(marked&&marked.isConnected){const li=marked;unmark();mark(li)}
 }
 function panel(){
   const y=year,live=P.filter(p=>alive(p,y));
-  const yr=$('yr');yr.innerHTML=`${y}<small>年</small>`;yr.style.animation='none';void yr.offsetWidth;yr.style.animation='';if(+$('sl').value!==y)$('sl').value=y;
+  const yr=$('yr');yr.innerHTML=`${y}<small>${isEn()?'CE':'年'}</small>`;yr.style.animation='none';void yr.offsetWidth;yr.style.animation='';if(+$('sl').value!==y)$('sl').value=y;
   $('cur').style.left=`calc(${pcY(y)}% - 1px)`;
   const sig=live.map(p=>p.id+capAt(p,y)?.[1]+ghAt(p,y)?.[1]).join()+focus+'|'+y;if(sig===lastPanel)return;lastPanel=sig;
   const n16=live.filter(p=>p.sixteen).length;
-  $('era').textContent=`${live.length} 国并立${n16?` · 十六国其 ${n16}`:''}`;
+  $('era').textContent=isEn()?`${live.length} realm${live.length>1?'s':''}${n16?` · ${n16} of the Sixteen Kingdoms`:''}`:`${live.length} 国并立${n16?` · 十六国其 ${n16}`:''}`;
   
-  $('pl').innerHTML=live.map(p=>{const c=capOn(p,y);return `<li><button data-id="${esc(p.id)}" aria-pressed="${focus===p.id}"><span class="dia" style="border-color:${esc(p.color)};background:${esc(p.color)}"></span><span><span class="meta">${(g=>g?(g[1]==='奉晋正朔'?'奉晋正朔':'国号 '+esc(g[1]))+' · ':'')(ghAt(p,y))}${esc(nhAt(p,y))} · ${c?'都 '+esc(c[1])+(capSo(p,y)?'、'+esc(capSo(p,y)):'')+' · ':''}${p.start}—${p.end}</span><span class="nm">${esc(p.name)}${p.sixteen?'<span class="tag">十六国</span>':''}</span></span></button></li>`}).join('');
+  $('pl').innerHTML=live.map(p=>{const c=capOn(p,y);if(isEn()){const g=ghAt(p,y),cp=c?tr(c[1])+(capSo(p,y)?' and '+tr(capSo(p,y)):''):'';
+    return `<li><button data-id="${esc(p.id)}" aria-pressed="${focus===p.id}"><span class="dia" style="border-color:${esc(p.color)};background:${esc(p.color)}"></span><span><span class="meta">${[g?(g[1]==='奉晋正朔'?tr(g[1]):'State: '+tr(g[1])):'',nhEn(p,y),cp?'Capital: '+cp:'',p.start+'–'+p.end].filter(Boolean).map(x=>`<span class="nw">${esc(x)}</span>`).join('&nbsp;· ')}</span><span class="nm">${nb(p.name)}${p.sixteen?'<span class="tag">16 Kingdoms</span>':''}</span></span></button></li>`}
+    return `<li><button data-id="${esc(p.id)}" aria-pressed="${focus===p.id}"><span class="dia" style="border-color:${esc(p.color)};background:${esc(p.color)}"></span><span><span class="meta">${(g=>g?(g[1]==='奉晋正朔'?'奉晋正朔':'国号 '+esc(g[1]))+' · ':'')(ghAt(p,y))}${esc(nhAt(p,y))} · ${c?'都 '+esc(c[1])+(capSo(p,y)?'、'+esc(capSo(p,y)):'')+' · ':''}${p.start}—${p.end}</span><span class="nm">${esc(p.name)}${p.sixteen?'<span class="tag">十六国</span>':''}</span></span></button></li>`}).join('');
   unmark();
   const ev=[],add=(t,at)=>ev.push([t,at]);
+  if(isEn()){const nmE=(id,yy,r)=>{const l=!id&&locAt(r,yy);return id?esc(tr(short(PM.get(id).name)))+(looseAt(r,yy)?tr('（臣属）'):''):l?esc(trp(l[2])):tr('化外')};
+    P.forEach(p=>{const N=`<b>${esc(tr(p.name))}</b>`;if(p.ctrl===y)add(`<b>Lü Guang</b> enters Guzang and holds Liangzhou (${esc(tr(p.name))} is founded the next year)`,`p:${p.id}:${y}`);if(p.start===y)add(N+' is founded',`p:${p.id}:${y}`);if(p.end===y)add(N+' falls',`p:${p.id}:${y-1}`);const c=capAt(p,y),c0=capAt(p,y-1);if(alive(p,y)&&c&&c0&&c[0]===y&&c[1]!==c0[1])add(N+` moves its capital to ${esc(tr(c[1]))}`,`c:${c[1].replace(/（.*/,'')}`);const g=ghAt(p,y),g0=ghAt(p,y-1);if(alive(p,y)&&g&&g0&&g[0]===y&&g[1]!==g0[1])add(N+` changes its state name to ${esc(tr(g[1]))}`,`p:${p.id}:${y}`)});
+    ((ZO.zhi||{})[y]||[]).forEach(([id,t])=>add(`<b>${esc(tr(short(PM.get(id).name)))}</b>${esc(tr(t))}`,`p:${id}:${y}`));
+    if(y>Y0)R.forEach(r=>{const a=ownerAt(r,y-1),b=ownerAt(r,y),la=!a&&locAt(r,y-1),lb=!b&&locAt(r,y);if(a!==b||(la&&la[2])!==(lb&&lb[2]))add(`${esc(tr(rName(r,y)))}: ${nmE(a,y-1,r)} → ${nmE(b,y,r)}`,`r:${r.id}`)});
+  }else{
   P.forEach(p=>{if(p.ctrl===y)add(`<b>吕光</b>入姑臧，据凉州（次年建${esc(p.name)}）`,`p:${p.id}:${y}`);if(p.start===y)add(`<b>${esc(p.name)}</b>建立`,`p:${p.id}:${y}`);if(p.end===y)add(`<b>${esc(p.name)}</b>亡`,`p:${p.id}:${y-1}`);const c=capAt(p,y),c0=capAt(p,y-1);if(alive(p,y)&&c&&c0&&c[0]===y&&c[1]!==c0[1])add(`<b>${esc(p.name)}</b>迁都${esc(c[1])}`,`c:${c[1].replace(/（.*/,'')}`);const g=ghAt(p,y),g0=ghAt(p,y-1);if(alive(p,y)&&g&&g0&&g[0]===y&&g[1]!==g0[1])add(`<b>${esc(p.name)}</b>改国号为${esc(g[1])}`,`p:${p.id}:${y}`)});
   ((ZO.zhi||{})[y]||[]).forEach(([id,t])=>add(`<b>${esc(short(PM.get(id).name))}</b>${esc(t)}`,`p:${id}:${y}`));
-  if(y>Y0)R.forEach(r=>{const a=ownerAt(r,y-1),b=ownerAt(r,y),la=!a&&locAt(r,y-1),lb=!b&&locAt(r,y);if(a!==b||(la&&la[2])!==(lb&&lb[2])){const nm=(id,yy)=>{const l=!id&&locAt(r,yy);return id?esc(short(PM.get(id).name))+(looseAt(r,yy)?'（臣属）':''):l?esc(l[2]):'化外'};add(`${esc(rName(r,y))}：${nm(a,y-1)} → ${nm(b,y)}`,`r:${r.id}`)}});
-  $('chg').innerHTML=ev.length?ev.map(([t,at])=>`<li data-at="${esc(at)}">${t}</li>`).join(''):'<li class="q">与上一年相同</li>';
+  if(y>Y0)R.forEach(r=>{const a=ownerAt(r,y-1),b=ownerAt(r,y),la=!a&&locAt(r,y-1),lb=!b&&locAt(r,y);if(a!==b||(la&&la[2])!==(lb&&lb[2])){const nm=(id,yy)=>{const l=!id&&locAt(r,yy);return id?esc(short(PM.get(id).name))+(looseAt(r,yy)?'（臣属）':''):l?esc(l[2]):'化外'};add(`${esc(rName(r,y))}：${nm(a,y-1)} → ${nm(b,y)}`,`r:${r.id}`)}});}
+  $('chg').innerHTML=ev.length?ev.map(([t,at])=>`<li data-at="${esc(at)}">${t}</li>`).join(''):`<li class="q">${tt('与上一年相同')}</li>`;
   const evs=EV[y]||[];
-  $('ev').innerHTML=evs.length?evs.map((e,i)=>`<li${e.b?` data-at="e:${y}:${i}"`:''}><b>${esc(e.t)}</b><p>${esc(e.d)}</p>${e.y?`<details class="yw"><summary>原文</summary>${e.y.map(([b,t])=>`<blockquote>${esc(t)}<cite>${esc(b)}</cite></blockquote>`).join('')}</details>`:''}</li>`).join(''):'<li class="q">这一年没有收录大事</li>';
+  $('ev').innerHTML=evs.length?evs.map((e,i)=>`<li${e.b?` data-at="e:${y}:${i}"`:''}><b>${esc(tt(e.t))}</b><p>${esc(tt(e.d))}</p>${e.y?`<details class="yw"><summary>${tt('原文')}</summary>${e.y.map(([b,t])=>`<blockquote lang="zh">${esc(t)}<cite>${esc(cite(b))}</cite></blockquote>`).join('')}</details>`:''}</li>`).join(''):`<li class="q">${tt('这一年没有收录大事')}</li>`;
   document.querySelectorAll('.bar').forEach(b=>{const p=PM.get(b.dataset.id);b.classList.toggle('on',alive(p,y));b.classList.toggle('f',focus===p.id)});
   markEv();
   const cur=(EV[y]||[]).slice(0,1).map(e=>[y,e.t]),prev=EVENTS.filter(e=>e[0]<y).pop(),hv=$('hev');
-  hv.className=cur.length?'':'past';hv.textContent=cur.length?cur.map(e=>e[1]).join('；'):(prev?`前事 · ${prev[0]} ${prev[1]}`:'');
+  hv.className=cur.length?'':'past';hv.textContent=cur.length?cur.map(e=>tt(e[1])).join('；'):(prev?`${isEn()?'Earlier':'前事'} · ${prev[0]} ${tl(prev[1])}`:'');
   try{localStorage.setItem('sl16-year',y)}catch(e){}
 }
 // 时间轴只放最突出的大事；第三位 1 为重大，0 为次要（先让重大的占位置）。其余大事在右侧面板里。
@@ -690,11 +738,12 @@ const MORE=[[385,'苻坚被杀'],[384,'后燕、后秦建立'],[350,'冉闵称�
  [306,'八王之乱收场'],[321,'祖逖病逝'],[356,'桓温收复洛阳'],[367,'慕容恪去世'],[380,'苻洛反叛'],[359,'王猛整顿长安'],[404,'刘裕讨桓玄'],[312,'石勒据襄国'],
  [335,'石虎迁都邺'],[405,'谯纵据蜀'],[433,'沮渠蒙逊去世']];
 const TLE=[...EVENTS,...MORE.map(([y,t])=>[y,t,0])];
+const tl=t=>isEn()?EN.tl[t]||t:t;
 const pcY=y=>(y-Y0)/(Y1-Y0)*100;
 // 拉高后的排法：按重要程度选件数（越高越多），再按年份高低交错地排，相邻两件离开几行；竖线遇到文字就断开
 function stair(w,NR){
   const cap=Math.max(EVENTS.length,Math.round(NR*w/330)),rows=Array.from({length:NR},()=>[]),at=[],place={};
-  const box=k=>{const x=pcY(TLE[k][0])/100*w,lw=TLE[k][1].length*12.8+44,right=x-8+lw>w+8;return {k,x,right,a:right?x-lw+8:x-8,b:right?x+8:x-8+lw}};
+  const box=k=>{const x=pcY(TLE[k][0])/100*w,lw=tw(tl(TLE[k][1]))*12.8+44,right=x-8+lw>w+8;return {k,x,right,a:right?x-lw+8:x-8,b:right?x+8:x-8+lw}};
   const put=(o,r)=>{if(r<0||r>=NR||rows[r].some(q=>o.a<q.b+8&&o.b>q.a-8))return false;o.r=r;rows[r].push(o);at.push(o);place[o.k]=o;return true};
   const sel=TLE.map((e,k)=>k).sort((a,b)=>TLE[b][2]-TLE[a][2]||a-b).slice(0,cap).map(box).sort((a,b)=>a.x-b.x);
   const gap=Math.max(1,Math.floor(NR/4));let l1=-9,l2=-9;
@@ -714,13 +763,13 @@ function gantt(){
   // 找一行放文字：不和别的文字重叠，竖线也不穿过文字；左右两种朝向都试
   const done=[],fits=(i,a,b,x)=>!rows[i].some(([p,q])=>a<q+10&&b>p-10)&&!done.some(o=>(o.r<i&&o.x>a+4&&o.x<b)||(o.r>i&&x>o.a+4&&x<o.b));
   if(tall){const s=stair(w,Math.floor((g.clientHeight-32)/19));place=s.place;step=Math.max(19,Math.min(28,Math.floor((g.clientHeight-32)/s.n)))}
-  else for(const k of order){const [y,t]=EVENTS[k],x=pcY(y)/100*w,lw=t.length*13.8+44;
+  else for(const k of order){const [y,t]=EVENTS[k],x=pcY(y)/100*w,lw=tw(tl(t))*13.8+44;
     const sides=[false,true].filter(R=>R?x-lw+8>-8:x-8+lw<w+8);
     out:for(let i=0;i<NR;i++)for(const right of sides){const a=right?x-lw+8:x-8,b=a+lw;
       if(fits(i,a,b,x)){rows[i].push([a,b]);done.push({r:i,a,b,x});place[k]={r:i,right};break out}}}
   const GH=g.clientHeight,stem=(P,top)=>{let s='',t=top+20;for(const r of [...new Set(P.cut||[])]){const e=r*step+1;if(e>t)s+=`<span class="stem" style="top:${t}px;bottom:${GH-e}px"></span>`;t=r*step+20}return s+`<span class="stem" style="top:${t}px"></span>`};
   TLE.forEach(([y,t,m],k)=>{const P=place[k],top=P?P.r*step:0;if(!P&&k>=EVENTS.length)return;
-    h+=`<div class="ept${m?' maj':''}" data-k="${k}" style="left:${pcY(y)}%"><span class="dot"></span>${P?`${stem(P,top)}<button class="lab" data-y="${y}" style="top:${top}px;${P.right?'left:auto;right:-7px;':''}"><i>${y}</i>${esc(t)}</button>`:''}</div>`;
+    h+=`<div class="ept${m?' maj':''}" data-k="${k}" style="left:${pcY(y)}%"><span class="dot"></span>${P?`${stem(P,top)}<button class="lab" data-y="${y}" style="top:${top}px;${P.right?'left:auto;right:-7px;':''}"><i>${y}</i>${esc(tl(t))}</button>`:''}</div>`;
   });
   g.querySelectorAll('.axis,.tk,.ept').forEach(n=>n.remove());
   g.insertAdjacentHTML('afterbegin',h);
@@ -732,7 +781,7 @@ function lanes(){
   const ps=[...P].filter(p=>p.end>=Y0).sort((a,b)=>a.start-b.start||b.end-a.end),L=[];
   for(const p of ps){const st=Math.max(p.start,Y0);let l=L.findIndex(e=>e<st);if(l<0){L.push(0);l=L.length-1}L[l]=Math.min(p.end,Y1)+1;p._l=l}
   const x=y=>pcY(Math.max(Y0,Math.min(Y1,y)));
-  $('lanes').innerHTML=L.map((_,l)=>`<div class="lane">${ps.filter(p=>p._l===l).map(p=>`<span class="bar" data-id="${esc(p.id)}" style="left:${x(p.start)}%;width:${Math.max(.4,x(p.end)-x(p.start))}%;--c:${esc(p.color)}" title="${esc(p.name)} ${p.start}–${p.end}">${esc(short(p.name))}</span>`).join('')}</div>`).join('');
+  $('lanes').innerHTML=L.map((_,l)=>`<div class="lane">${ps.filter(p=>p._l===l).map(p=>`<span class="bar" data-id="${esc(p.id)}" style="left:${x(p.start)}%;width:${Math.max(.4,x(p.end)-x(p.start))}%;--c:${esc(p.color)}" title="${esc(tt(p.name))} ${p.start}–${p.end}">${esc(tt(short(p.name)))}</span>`).join('')}</div>`).join('');
 }
 function setLanes(open,relayout){const l=$('lanes'),b=$('ltog');l.classList.toggle('open',open);b.setAttribute('aria-expanded',open);
   try{localStorage.setItem('sl16-lanes',open?'1':'0')}catch(e){}
@@ -758,7 +807,7 @@ setGh(gh,false);
 $('ltog').addEventListener('click',()=>setLanes(!$('lanes').classList.contains('open'),true));
 $('gantt').addEventListener('click',e=>{const b=e.target.closest('.lab');if(!b)return;stop();setYear(+b.dataset.y)});
 function setYear(y){year=Math.max(Y0,Math.min(Y1,y));draw(true)}
-function stop(){cancelAnimationFrame(timer);timer=null;$('play').textContent='播放'}
+function stop(){cancelAnimationFrame(timer);timer=null;$('play').textContent=tt('播放')}
 $('sl').addEventListener('input',e=>{stop();setYear(+e.target.value)});
 {const tl=document.querySelector('.tl');let pid=null;
   const yAt=e=>{const r=$('gantt').getBoundingClientRect();return Math.round(Y0+Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(Y1-Y0))};
@@ -766,7 +815,7 @@ $('sl').addEventListener('input',e=>{stop();setYear(+e.target.value)});
   tl.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const y=yAt(e);if(y!==year)setYear(y)});
   const end=e=>{if(e.pointerId===pid)pid=null};tl.addEventListener('pointerup',end);tl.addEventListener('pointercancel',end);}
 $('prev').onclick=()=>{stop();setYear(year-1)};$('next').onclick=()=>{stop();setYear(year+1)};
-$('play').onclick=()=>{if(timer)return stop();if(year>=Y1)setYear(Y0);$('play').textContent='暂停';let t0=performance.now();const tick=now=>{if(!timer)return;if(now-t0>=650){t0=now;if(year>=Y1)return stop();setYear(year+1)}timer=requestAnimationFrame(tick)};timer=requestAnimationFrame(tick)};
+$('play').onclick=()=>{if(timer)return stop();if(year>=Y1)setYear(Y0);$('play').textContent=tt('暂停');let t0=performance.now();const tick=now=>{if(!timer)return;if(now-t0>=650){t0=now;if(year>=Y1)return stop();setYear(year+1)}timer=requestAnimationFrame(tick)};timer=requestAnimationFrame(tick)};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft'){stop();setYear(year-1)}if(e.key==='ArrowRight'){stop();setYear(year+1)}});
 for(const box of [$('chg'),$('ev')]){box.addEventListener('pointerover',e=>{const li=e.target.closest('li[data-at]');if(li&&e.pointerType!=='touch')mark(li)});
 box.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')unmark()});
@@ -813,15 +862,27 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--dockb',$('d
   g.addEventListener('keydown',e=>{const d=e.key==='ArrowDown'?12:e.key==='ArrowUp'?-12:0;if(d){e.preventDefault();set(pn.offsetHeight+d)}})}
 let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(R){T=d3.zoomIdentity;layout();gantt();lastPanel='';panel()}},120)});
 
+// 页面上写死的中文（按钮、标题、说明、读屏文字）：先记下原文，切换时整批换
+const UI=[];{const A=['aria-label','title','placeholder'],han=/[\u3400-\u9fff]/;
+  const w=document.createTreeWalker(document.querySelector('.app'),NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();)if(han.test(n.data)&&!n.parentElement.closest('#yr,#play'))UI.push([v=>n.data=v,n.data]);
+  document.querySelectorAll('.app *').forEach(n=>A.forEach(a=>{const v=n.getAttribute(a);if(v&&han.test(v))UI.push([x=>n.setAttribute(a,x),v])}))}
+const enLoad=()=>EN?Promise.resolve():fetch('data/en.json').then(r=>{if(!r.ok)throw new Error(r.url);return r.json()}).then(d=>{EN=d;const q=$('fq');if(R&&q.value.trim()&&!found&&document.activeElement===q)findList()});
+function applyUI(){const e=isEn();document.documentElement.lang=e?'en':'zh-CN';document.title=tt('十六国逐年地图');UI.forEach(([f,v])=>f(tt(v)));
+  const b=$('lang');b.textContent=e?'中文':'EN';b.lang=e?'zh':'en';b.setAttribute('aria-label',e?'切换到中文':'English version');$('play').textContent=tt(timer?'暂停':'播放')}
+$('lang').onclick=()=>{const to=LG==='en'?'zh':'en';enLoad().then(()=>{LG=to;try{localStorage.setItem('sl16-lang',LG)}catch(e){}
+  try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',LG);history.replaceState(null,'',u)}}catch(e){}
+  unmark();hide();applyUI();d3.selectAll('#ov>*').interrupt().remove();if(found)$('fq').value=tt(found.n);findOpen(false);anchors.clear();lastPanel='';lanes();gantt();draw()}).catch(()=>{})};
+if(LG==='en')$('load').textContent='Unfolding the map';
 Promise.all(['polities','regions','zhou','cities','jun'].map(n=>fetch(`data/${n}.json`)).concat(fetch('data/land.geojson')).map(p=>p.then(r=>{if(!r.ok)throw new Error(r.url);return r.json()})).concat(fetch('data/events.json').then(r=>r.ok?r.json():{}).catch(()=>({}))).concat(fetch('data/border.json').then(r=>r.ok?r.json():{}).catch(()=>({}))).concat(fetch('data/zhou_own.json').then(r=>r.ok?r.json():{}).catch(()=>({}))).concat(fetch('data/rivers.json').then(r=>r.ok?r.json():{}).catch(()=>({}))))
+.then(d=>LG==='en'?enLoad().catch(()=>{}).then(()=>d):d)
 .then(([pj,rj,zj,cj,jj,land,ej,bj,zo,rvj])=>{RIV=rvj.rivers||[];LKS=rvj.lakes||[];BD=bj||{};ZO=zo||{};J=jj.jun.filter(j=>j.lon!=null&&j.status!=='pending');
   P=pj.polities;PER=pj.periphery;R=rj.regions;Z=zj.zhou;C=cj.cities;LAND=land;
   EV=ej.events||{};PM=new Map(P.map(p=>[p.id,p]));ZM=new Map(Z.map(z=>[z.id,z.name]));
   try{const s=+localStorage.getItem('sl16-year');if(s>=Y0&&s<=Y1)year=s}catch(e){}
   const hd=window.claude?.hot?.data;if(hd&&hd.y)year=hd.y;
   window.claude?.hot?.snapshot?.(()=>({y:year}));
-  lanes();try{setLanes(localStorage.getItem('sl16-lanes')==='1',false)}catch(e){setLanes(false,false)}gantt();layout();$('load')?.remove();ro.observe($('box'));
-}).catch(err=>{$('load').textContent='地图数据载入失败：'+err.message});
+  applyUI();lanes();try{setLanes(localStorage.getItem('sl16-lanes')==='1',false)}catch(e){setLanes(false,false)}gantt();layout();$('load')?.remove();ro.observe($('box'));setTimeout(()=>enLoad().catch(()=>{}),1500);
+}).catch(err=>{$('load').textContent=(LG==='en'?'Could not load the map data: ':'地图数据载入失败：')+err.message});
 }
 </script>
 </body>
